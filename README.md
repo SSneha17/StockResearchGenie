@@ -13,7 +13,8 @@ MCP server, or a **Trade** agent that drafts a **paper** order and waits for you
 | Release | Adds | Status |
 | --- | --- | --- |
 | v0.1 | Project foundation, config checks, Claude client, CLI, CI | Done |
-| v0.2 | yfinance data, hybrid RAG (ChromaDB + BM25 + rerank), cited answers | Next |
+| v0.2 | yfinance data, hybrid RAG (ChromaDB + BM25 + rerank), cited answers | Done |
+| v0.2.1 | Dev tooling: CLAUDE.md, shared Claude Code settings, reviewer agent | Next |
 | v0.3 | Our `yfinance-mcp` server and the Market agent | Planned |
 | v0.4 | Router agent with structured output, multi-agent orchestration | Planned |
 | v0.5 | Alpaca paper trading via MCP, human approval, guardrails | Planned |
@@ -39,6 +40,12 @@ Copy-Item .env.example .env
 
 # 4. Ask something
 uv run stockagent ask "In two sentences, what does a 52-week high tell an investor?"
+
+# 5. Research your watchlist (v0.2)
+uv run stockagent ingest      # download prices, news, earnings into data/raw/
+uv run stockagent index       # chunk, embed and index them (first run downloads two small models)
+uv run stockagent research "Which stock is closest to its 52-week low?"
+uv run stockagent eval-rag --details   # score retrieval on 30 labeled questions, no LLM cost
 ```
 
 On macOS or Linux, use `cp .env.example .env` and the same `uv` commands.
@@ -54,6 +61,46 @@ uv run pytest
 ```
 
 Tests never call the Claude API: they use a fake client, so CI is free and deterministic.
+
+## How the research pipeline works
+
+```
+yfinance -> data/raw/<TICKER>/ (prices.csv, news.json, earnings.json)
+         -> chunks (snapshot, one per month, news, earnings)
+         -> embeddings (bge-small, local) -> ChromaDB      \
+         -> BM25 keyword index                              -> reciprocal rank fusion
+                                                            -> rerank (MiniLM cross-encoder, local)
+                                                            -> top 6 passages -> Claude -> cited answer
+```
+
+- **Snapshot chunk** per ticker holds the 52-week high and low (with dates), distance from
+  each, 50 and 200 day averages, returns and the next earnings date, all computed in code.
+  Claude reads these numbers; it never calculates them.
+- **Hybrid search** because tickers, dates and numbers embed poorly. Vector search finds
+  meaning; BM25 finds exact terms; rank fusion merges them.
+- **Citations** use Claude's `search_result` blocks. Each passage is sent as a citable source,
+  and `[n]` markers in the answer point to the numbered Sources list.
+- **Questions that name a stock** (by ticker or company name) search only that stock's chunks.
+- **Prompts** live in `prompts/research/v1.md`; `STOCKAGENT_RESEARCH_PROMPT` picks the version.
+
+## Retrieval eval
+
+`stockagent eval-rag` scores four methods (vector only, keyword only, hybrid, hybrid + rerank)
+on `evals/datasets/rag.yaml`: 30 questions labeled with the chunk each should return. Metrics
+are recall@6 (share of the right chunks found in the top 6) and MRR (how high the first
+right chunk ranks; 1.0 means always first). It uses no LLM, so it is free to run. Results
+from the author's run (30 questions, top 6):
+
+| Method | Recall@6 | MRR |
+| --- | --- | --- |
+| vector only | 0.89 | 0.78 |
+| keyword (BM25) only | 0.86 | 0.54 |
+| hybrid | 0.99 | 0.83 |
+| hybrid + rerank | 1.00 | 0.89 |
+
+Hybrid search finds more of the right chunks than either method alone, and the reranker
+puts them higher in the list. With only 30 questions the scores are a guide, not proof;
+the set grows whenever a bad answer is found.
 
 ## Design choices
 
@@ -82,8 +129,14 @@ branching become hard to manage by hand.
 ```
 src/stockagent/      application package
   config.py          settings and startup checks
-  llm/               Claude client wrapper and pricing
+  llm/               Claude client wrapper, citations and pricing
+  rag/               ingest, chunk, embed, index, retrieve, rerank
+  agents/            Research agent (more agents arrive in later releases)
+  evals/             retrieval eval runner
+  prompts.py         versioned prompt loader
   cli.py             `stockagent` command
+prompts/             versioned prompts
+evals/datasets/      labeled eval questions
 tests/               unit tests (no network)
 docs/decisions/      architecture decision records
 .github/workflows/   CI

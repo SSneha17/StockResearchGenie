@@ -6,6 +6,7 @@ Startup checks live here so the app fails fast on unsafe or missing configuratio
 from __future__ import annotations
 
 from functools import lru_cache
+from pathlib import Path
 from typing import Annotated, Literal
 from urllib.parse import urlparse
 
@@ -33,6 +34,13 @@ class Settings(BaseSettings):
     model: str = Field(default="claude-haiku-5-5", alias="STOCKAGENT_MODEL")
     effort: Effort = Field(default="low", alias="STOCKAGENT_EFFORT")
     max_tokens: int = Field(default=4096, ge=256, le=64000, alias="STOCKAGENT_MAX_TOKENS")
+
+    data_dir: Path = Field(default=Path("data"), alias="STOCKAGENT_DATA_DIR")
+    embed_model: str = Field(default="BAAI/bge-small-en-v1.5", alias="STOCKAGENT_EMBED_MODEL")
+    rerank_model: str = Field(
+        default="Xenova/ms-marco-MiniLM-L-6-v2", alias="STOCKAGENT_RERANK_MODEL"
+    )
+    research_prompt_version: str = Field(default="v1", alias="STOCKAGENT_RESEARCH_PROMPT")
 
     watchlist: Annotated[list[str], NoDecode] = Field(
         default=["AAPL", "MSFT", "NVDA", "JPM", "XOM"], alias="STOCKAGENT_WATCHLIST"
@@ -75,6 +83,14 @@ class Settings(BaseSettings):
                 f"got host {host!r}"
             )
         return value
+
+    @property
+    def raw_dir(self) -> Path:
+        return self.data_dir / "raw"
+
+    @property
+    def index_dir(self) -> Path:
+        return self.data_dir / "index"
 
 
 @lru_cache(maxsize=1)

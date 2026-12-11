@@ -18,6 +18,7 @@ build/
 
 # Local data (rebuilt by the ingest job)
 data/
+Expln-README.txt
 
 # Editors / OS
 .vscode/

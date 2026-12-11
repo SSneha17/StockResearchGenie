@@ -7,6 +7,7 @@ error handling stay consistent across agents.
 from __future__ import annotations
 
 import logging
+from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Any, Protocol, cast
 
@@ -36,6 +37,23 @@ class ClaudeError(RuntimeError):
 
 
 @dataclass(frozen=True)
+class Source:
+    """A passage handed to Claude as citable evidence."""
+
+    title: str
+    source: str
+    text: str
+
+
+@dataclass(frozen=True)
+class CitationRef:
+    """A claim in the answer points back to one source passage."""
+
+    source_index: int
+    cited_text: str
+
+
+@dataclass(frozen=True)
 class ClaudeReply:
     text: str
     model: str
@@ -46,6 +64,7 @@ class ClaudeReply:
     cache_write_tokens: int
     cost_usd: float | None
     request_id: str | None
+    citations: tuple[CitationRef, ...] = ()
 
 
 class _BetaMessages(Protocol):
@@ -78,11 +97,54 @@ class ClaudeClient:
         effort: Effort | None = None,
         model: str | None = None,
     ) -> ClaudeReply:
+        return self._send(
+            [{"role": "user", "content": prompt}], system=system, effort=effort, model=model
+        )
+
+    def ask_with_sources(
+        self,
+        question: str,
+        sources: Sequence[Source],
+        *,
+        system: str | None = None,
+        effort: Effort | None = None,
+        model: str | None = None,
+    ) -> ClaudeReply:
+        """Answer from the given passages. Claude cites them; inline markers [n] in the
+        reply text refer to ``sources[n - 1]``."""
+        blocks: list[dict[str, Any]] = [
+            {
+                "type": "search_result",
+                "source": src.source or "local-index",
+                "title": src.title,
+                "content": [{"type": "text", "text": src.text}],
+                "citations": {"enabled": True},
+            }
+            for src in sources
+        ]
+        blocks.append({"type": "text", "text": question})
+        return self._send(
+            [{"role": "user", "content": blocks}],
+            system=system,
+            effort=effort,
+            model=model,
+            mark_citations=True,
+        )
+
+    def _send(
+        self,
+        messages: list[dict[str, Any]],
+        *,
+        system: str | None,
+        effort: Effort | None,
+        model: str | None,
+        mark_citations: bool = False,
+    ) -> ClaudeReply:
         model = model or self._settings.model
         request: dict[str, Any] = {
             "model": model,
             "max_tokens": self._settings.max_tokens,
-            "messages": [{"role": "user", "content": prompt}],
+            "messages": messages,
             "output_config": {"effort": effort or self._settings.effort},
         }
         if system:
@@ -111,13 +173,28 @@ class ClaudeClient:
         except anthropic.APIConnectionError as exc:
             raise ClaudeError("Could not reach the Claude API. Check your connection.") from exc
 
-        return self._to_reply(response)
+        return self._to_reply(response, mark_citations=mark_citations)
 
     @staticmethod
-    def _to_reply(response: Any) -> ClaudeReply:
+    def _to_reply(response: Any, *, mark_citations: bool = False) -> ClaudeReply:
         if response.stop_reason == "refusal":
             raise ClaudeError("Claude declined this request.")
-        text = "".join(block.text for block in response.content if block.type == "text")
+        text_parts: list[str] = []
+        refs: list[CitationRef] = []
+        for block in response.content:
+            if block.type != "text":
+                continue
+            text_parts.append(block.text)
+            block_refs = [
+                CitationRef(c.search_result_index, c.cited_text)
+                for c in (getattr(block, "citations", None) or [])
+                if c.type == "search_result_location"
+            ]
+            refs.extend(block_refs)
+            if mark_citations and block_refs:
+                marks = sorted({r.source_index + 1 for r in block_refs})
+                text_parts.append(" " + "".join(f"[{n}]" for n in marks))
+        text = "".join(text_parts)
         usage = response.usage
         cache_read = getattr(usage, "cache_read_input_tokens", None) or 0
         cache_write = getattr(usage, "cache_creation_input_tokens", None) or 0
@@ -137,6 +214,7 @@ class ClaudeClient:
                 cache_write_tokens=cache_write,
             ),
             request_id=getattr(response, "_request_id", None),
+            citations=tuple(refs),
         )
         log.info(
             "claude_call",

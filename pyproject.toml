@@ -1,9 +1,9 @@
 [project]
 name = "stockresear-genie"
-version = "0.1.0"
+version = "0.2.0"
 description = "Multi-agent stock research assistant: RAG, MCP, human-approved paper trading."
 readme = "README.md"
-requires-python = ">=3.12"
+requires-python = ">=3.12,<3.14"
 license = "MIT"
 dependencies = [
     "anthropic>=2.18",
@@ -11,6 +11,11 @@ dependencies = [
     "pydantic-settings>=2.4",
     "typer>=0.12",
     "rich>=13.7",
+    "yfinance>=1.0",
+    "chromadb>=1.0",
+    "rank-bm25>=0.2.2",
+    "fastembed>=0.5",
+    "pyyaml>=6.0",
 ]
 
 [project.scripts]
@@ -47,6 +52,10 @@ strict = true
 python_version = "3.12"
 mypy_path = "src"
 files = ["src"]
+
+[[tool.mypy.overrides]]
+module = ["yfinance.*", "chromadb.*", "rank_bm25.*", "fastembed.*", "yaml.*", "pandas.*"]
+ignore_missing_imports = true
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

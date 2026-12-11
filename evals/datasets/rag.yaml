@@ -1,0 +1,123 @@
+# RAG retrieval eval v1. Labels are chunk-id prefixes (see stockagent/evals/rag_eval.py).
+# Monthly questions assume data covers those months; edit the months if your data is older.
+questions:
+  - id: q01
+    category: snapshot
+    question: "What is AAPL's 52-week high and low?"
+    expected: ["AAPL:snapshot"]
+  - id: q02
+    category: snapshot
+    question: "What is MSFT's 52-week high and low?"
+    expected: ["MSFT:snapshot"]
+  - id: q03
+    category: snapshot
+    question: "What is NVDA's 52-week high and low?"
+    expected: ["NVDA:snapshot"]
+  - id: q04
+    category: snapshot
+    question: "What is JPM's 52-week high and low?"
+    expected: ["JPM:snapshot"]
+  - id: q05
+    category: snapshot
+    question: "What is XOM's 52-week high and low?"
+    expected: ["XOM:snapshot"]
+  - id: q06
+    category: snapshot
+    question: "Is Apple trading above or below its 200-day moving average?"
+    expected: ["AAPL:snapshot"]
+  - id: q07
+    category: snapshot
+    question: "Is Microsoft trading above or below its 200-day moving average?"
+    expected: ["MSFT:snapshot"]
+  - id: q08
+    category: snapshot
+    question: "Is NVIDIA trading above or below its 200-day moving average?"
+    expected: ["NVDA:snapshot"]
+  - id: q09
+    category: snapshot
+    question: "Is JPMorgan trading above or below its 200-day moving average?"
+    expected: ["JPM:snapshot"]
+  - id: q10
+    category: snapshot
+    question: "Is Exxon trading above or below its 200-day moving average?"
+    expected: ["XOM:snapshot"]
+  - id: q11
+    category: snapshot
+    question: "How much has AAPL returned over the last year?"
+    expected: ["AAPL:snapshot"]
+  - id: q12
+    category: snapshot
+    question: "How much has MSFT returned over the last year?"
+    expected: ["MSFT:snapshot"]
+  - id: q13
+    category: snapshot
+    question: "How much has NVDA returned over the last year?"
+    expected: ["NVDA:snapshot"]
+  - id: q14
+    category: snapshot
+    question: "How much has JPM returned over the last year?"
+    expected: ["JPM:snapshot"]
+  - id: q15
+    category: snapshot
+    question: "How much has XOM returned over the last year?"
+    expected: ["XOM:snapshot"]
+  - id: q16
+    category: cross-stock
+    question: "Which stock is closest to its 52-week low?"
+    expected: ["AAPL:snapshot", "MSFT:snapshot", "NVDA:snapshot", "JPM:snapshot", "XOM:snapshot"]
+  - id: q17
+    category: cross-stock
+    question: "Which of the five stocks is furthest below its 52-week high?"
+    expected: ["AAPL:snapshot", "MSFT:snapshot", "NVDA:snapshot", "JPM:snapshot", "XOM:snapshot"]
+  - id: q18
+    category: cross-stock
+    question: "Compare the 1-month returns of all the stocks."
+    expected: ["AAPL:snapshot", "MSFT:snapshot", "NVDA:snapshot", "JPM:snapshot", "XOM:snapshot"]
+  - id: q19
+    category: monthly
+    question: "How did NVDA trade in October 2026?"
+    expected: ["NVDA:month:2026-10"]
+  - id: q20
+    category: monthly
+    question: "What was AAPL's high and low in November 2026?"
+    expected: ["AAPL:month:2026-11"]
+  - id: q21
+    category: monthly
+    question: "How did Microsoft do in September 2026?"
+    expected: ["MSFT:month:2026-09"]
+  - id: q22
+    category: monthly
+    question: "What was JPM's closing price at the end of August 2026?"
+    expected: ["JPM:month:2026-08"]
+  - id: q23
+    category: monthly
+    question: "How much volume did Exxon trade in October 2026?"
+    expected: ["XOM:month:2026-10"]
+  - id: q24
+    category: news
+    question: "What is the latest news about Apple?"
+    expected: ["AAPL:news"]
+  - id: q25
+    category: news
+    question: "Any recent headlines about NVIDIA?"
+    expected: ["NVDA:news"]
+  - id: q26
+    category: news
+    question: "What are analysts saying about JPMorgan lately?"
+    expected: ["JPM:news"]
+  - id: q27
+    category: news
+    question: "Recent news on Exxon Mobil?"
+    expected: ["XOM:news"]
+  - id: q28
+    category: earnings
+    question: "When is Microsoft's next earnings date?"
+    expected: ["MSFT:earnings"]
+  - id: q29
+    category: earnings
+    question: "Did NVDA beat its last earnings estimate?"
+    expected: ["NVDA:earnings"]
+  - id: q30
+    category: earnings
+    question: "What were Exxon's recent EPS results?"
+    expected: ["XOM:earnings"]
