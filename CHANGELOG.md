@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.2.1 - Dev tooling
+
+- `CLAUDE.md`: commands, layout, rules and release process for Claude Code sessions
+- `.claude/settings.json`: allows pytest, ruff, mypy and read-only git; denies reading `.env`
+  and force pushes
+- `.claude/agents/code-reviewer.md`: read-only reviewer that checks changes against the rules
+- `.claude/commands/new-iteration.md`: `/new-iteration` runs the release process
+- Personal files (`.claude/settings.local.json`, `CLAUDE.local.md`) are git-ignored
+
 ## v0.2.0 - Data and RAG
 
 - `stockagent ingest`: prices (2 years), news and earnings from yfinance into `data/raw/`

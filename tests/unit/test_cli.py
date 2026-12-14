@@ -34,4 +34,4 @@ def test_bad_config_exits_2(monkeypatch: pytest.MonkeyPatch) -> None:
 def test_version() -> None:
     result = runner.invoke(cli.app, ["version"])
     assert result.exit_code == 0
-    assert "0.2.0" in result.output
+    assert "0.2.1" in result.output

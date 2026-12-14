@@ -14,8 +14,8 @@ MCP server, or a **Trade** agent that drafts a **paper** order and waits for you
 | --- | --- | --- |
 | v0.1 | Project foundation, config checks, Claude client, CLI, CI | Done |
 | v0.2 | yfinance data, hybrid RAG (ChromaDB + BM25 + rerank), cited answers | Done |
-| v0.2.1 | Dev tooling: CLAUDE.md, shared Claude Code settings, reviewer agent | Next |
-| v0.3 | Our `yfinance-mcp` server and the Market agent | Planned |
+| v0.2.1 | Dev tooling: CLAUDE.md, shared Claude Code settings, reviewer agent | Done |
+| v0.3 | Our `yfinance-mcp` server and the Market agent | Next |
 | v0.4 | Router agent with structured output, multi-agent orchestration | Planned |
 | v0.5 | Alpaca paper trading via MCP, human approval, guardrails | Planned |
 | v0.6 | Langfuse tracing, eval suite and reports in CI | Planned |
@@ -136,6 +136,8 @@ src/stockagent/      application package
   prompts.py         versioned prompt loader
   cli.py             `stockagent` command
 prompts/             versioned prompts
+CLAUDE.md            rules and commands for Claude Code sessions
+.claude/             shared Claude Code settings, reviewer agent, /new-iteration command
 evals/datasets/      labeled eval questions
 tests/               unit tests (no network)
 docs/decisions/      architecture decision records

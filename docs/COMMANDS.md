@@ -145,6 +145,16 @@ Then open the repo's Actions tab and confirm CI is green.
 | `STOCKAGENT_RERANK_MODEL` | Should be `Xenova/ms-marco-MiniLM-L-6-v2` (about 80 MB). |
 | `ANTHROPIC_API_KEY` | Optional if you used `ant auth login`. |
 
+## Claude Code files (v0.2.1)
+
+| File | What it does |
+| --- | --- |
+| `CLAUDE.md` | Read automatically by Claude Code at the start of a session: commands, layout, rules. |
+| `.claude/settings.json` | Shared permissions: safe commands run without asking; `.env` cannot be read. |
+| `.claude/agents/code-reviewer.md` | Read-only reviewer. In Claude Code ask: "use the code-reviewer agent on my changes". |
+| `.claude/commands/new-iteration.md` | Type `/new-iteration v0.3 MCP server` in Claude Code to follow the release steps. |
+| `CLAUDE.local.md`, `.claude/settings.local.json` | Your personal versions. Git-ignored. |
+
 ## Troubleshooting
 
 | Problem | Fix |

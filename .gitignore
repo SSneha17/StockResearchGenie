@@ -18,7 +18,12 @@ build/
 
 # Local data (rebuilt by the ingest job)
 data/
+
 Expln-README.txt
+
+# Personal Claude Code files (shared ones in .claude/ are committed)
+.claude/settings.local.json
+CLAUDE.local.md
 
 # Editors / OS
 .vscode/
