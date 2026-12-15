@@ -67,6 +67,35 @@ class ClaudeReply:
     citations: tuple[CitationRef, ...] = ()
 
 
+@dataclass(frozen=True)
+class ToolCall:
+    """Claude asked to run one of our tools."""
+
+    id: str
+    name: str
+    arguments: dict[str, Any]
+
+
+@dataclass(frozen=True)
+class ChatTurn:
+    """One model turn in a tool conversation: the reply, the raw blocks to replay, tool calls."""
+
+    reply: ClaudeReply
+    content: list[dict[str, Any]]
+    tool_calls: tuple[ToolCall, ...]
+
+
+def _block_to_param(block: Any) -> dict[str, Any] | None:
+    """Turn a response block back into a request block, unchanged (thinking blocks need that)."""
+    if hasattr(block, "model_dump"):
+        return cast(dict[str, Any], block.model_dump(exclude_none=True))
+    if block.type == "text":
+        return {"type": "text", "text": block.text}
+    if block.type == "tool_use":
+        return {"type": "tool_use", "id": block.id, "name": block.name, "input": block.input}
+    return None
+
+
 class _BetaMessages(Protocol):
     def create(self, **kwargs: Any) -> Any: ...
 
@@ -131,6 +160,28 @@ class ClaudeClient:
             mark_citations=True,
         )
 
+    def chat(
+        self,
+        messages: list[dict[str, Any]],
+        *,
+        system: str | None,
+        tools: Sequence[dict[str, Any]],
+        effort: Effort | None = None,
+        model: str | None = None,
+    ) -> ChatTurn:
+        """One turn of a tool conversation. The caller runs any tool calls and loops."""
+        response = self._request(messages, system=system, effort=effort, model=model, tools=tools)
+        if response.stop_reason == "max_tokens":
+            raise ClaudeError("The answer was cut off (max_tokens). Raise STOCKAGENT_MAX_TOKENS.")
+        reply = self._to_reply(response)
+        content = [p for b in response.content if (p := _block_to_param(b)) is not None]
+        calls = tuple(
+            ToolCall(id=b.id, name=b.name, arguments=dict(b.input))
+            for b in response.content
+            if b.type == "tool_use"
+        )
+        return ChatTurn(reply=reply, content=content, tool_calls=calls)
+
     def _send(
         self,
         messages: list[dict[str, Any]],
@@ -140,6 +191,18 @@ class ClaudeClient:
         model: str | None,
         mark_citations: bool = False,
     ) -> ClaudeReply:
+        response = self._request(messages, system=system, effort=effort, model=model)
+        return self._to_reply(response, mark_citations=mark_citations)
+
+    def _request(
+        self,
+        messages: list[dict[str, Any]],
+        *,
+        system: str | None,
+        effort: Effort | None,
+        model: str | None,
+        tools: Sequence[dict[str, Any]] = (),
+    ) -> Any:
         model = model or self._settings.model
         request: dict[str, Any] = {
             "model": model,
@@ -147,6 +210,8 @@ class ClaudeClient:
             "messages": messages,
             "output_config": {"effort": effort or self._settings.effort},
         }
+        if tools:
+            request["tools"] = list(tools)
         if system:
             request["system"] = [
                 {"type": "text", "text": system, "cache_control": {"type": "ephemeral"}}
@@ -156,7 +221,7 @@ class ClaudeClient:
             request["fallbacks"] = "default"
 
         try:
-            response = self._messages.create(**request)
+            return self._messages.create(**request)
         except anthropic.AuthenticationError as exc:
             raise ClaudeError(
                 "Claude rejected the credentials. Run `ant auth login` or set "
@@ -172,8 +237,6 @@ class ClaudeClient:
             raise ClaudeError(f"Claude API error {exc.status_code}: {exc.message}") from exc
         except anthropic.APIConnectionError as exc:
             raise ClaudeError("Could not reach the Claude API. Check your connection.") from exc
-
-        return self._to_reply(response, mark_citations=mark_citations)
 
     @staticmethod
     def _to_reply(response: Any, *, mark_citations: bool = False) -> ClaudeReply:

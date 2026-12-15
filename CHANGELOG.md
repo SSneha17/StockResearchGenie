@@ -1,5 +1,18 @@
 # Changelog
 
+## v0.3.0 - MCP server and Market agent
+
+- `src/yfinance_mcp/`: our own MCP server with three read-only tools (`get_quote`,
+  `get_price_history`, `get_52w_range`), ticker validation and a 60-second quote cache
+- `stockagent/mcp_client/`: toolbox that starts the server over stdio, lists its tools and
+  only lets Claude call tools on an allowlist
+- `agents/loop.py`: hand-written tool loop, 8-turn limit, cost added up across turns
+- `agents/market.py` and `prompts/market/v1.md`: Market agent answers prices from tools only
+- `ClaudeClient.chat()`: one tool-conversation turn, replays Claude's blocks unchanged
+- CLI: `stockagent market "..."` (add `--demo` for offline data) and `stockagent mcp-tools`
+- 19 new offline tests, including a real stdio subprocess run
+- ADR 003: why we built our own MCP server
+
 ## v0.2.1 - Dev tooling
 
 - `CLAUDE.md`: commands, layout, rules and release process for Claude Code sessions

@@ -25,3 +25,9 @@ def _isolate_env(
     get_settings.cache_clear()
     yield
     get_settings.cache_clear()
+
+
+@pytest.fixture
+def anyio_backend() -> str:
+    """Run async tests on asyncio only (anyio's pytest plugin, no extra dependency)."""
+    return "asyncio"

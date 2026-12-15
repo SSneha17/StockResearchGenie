@@ -166,3 +166,26 @@ Then open the repo's Actions tab and confirm CI is green.
 | `Configuration error ... paper trading only` | `ALPACA_BASE_URL` must be the paper URL. This protects you from live trading. |
 | An old big model is downloading | Check `.env` has the MiniLM reranker line above. |
 | A command fails and you are unsure why | Copy the full error and paste it into the project thread. |
+
+## v0.3: MCP server and Market agent
+
+```powershell
+# List the tools our MCP server offers. Starts the server, makes no Claude call, costs nothing.
+uv run stockagent mcp-tools
+
+# Ask a price question using fixed offline data (no Yahoo, small Claude cost).
+# Why: proves the whole chain works (Claude -> tool loop -> MCP server) without network flakiness.
+uv run stockagent market --demo "What is NVDA trading at vs its 52-week high?"
+
+# Same question with live Yahoo data.
+uv run stockagent market "What is NVDA trading at vs its 52-week high?"
+
+# Compare two stocks: Claude calls both tools in one turn.
+uv run stockagent market "Which is closer to its 52-week high, AAPL or MSFT?"
+
+# Start the MCP server by hand (it waits for an MCP client on stdin; Ctrl+C to stop).
+uv run python -m yfinance_mcp
+
+# Inspect the server in a browser UI (needs Node.js). Take the README screenshot here.
+npx @modelcontextprotocol/inspector uv run python -m yfinance_mcp
+```

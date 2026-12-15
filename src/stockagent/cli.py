@@ -140,6 +140,61 @@ def research(
     )
 
 
+@app.command()
+def market(
+    question: Annotated[str, typer.Argument(help="A price question, e.g. NVDA vs its 52w high.")],
+    demo: Annotated[bool, typer.Option(help="Use fixed offline data, not Yahoo.")] = False,
+) -> None:
+    """Answer a price question by calling live market-data tools over MCP."""
+    import asyncio
+
+    from stockagent.agents.loop import LoopResult
+    from stockagent.agents.market import MARKET_TOOLS, MarketAgent
+    from stockagent.mcp_client import stdio_toolbox
+    from stockagent.prompts import load_prompt
+
+    settings = _settings_or_exit()
+
+    async def run() -> LoopResult:
+        async with stdio_toolbox(MARKET_TOOLS, demo=demo) as toolbox:
+            agent = MarketAgent(ClaudeClient(settings), toolbox, load_prompt("market", "v1"))
+            return await agent.answer(question)
+
+    try:
+        result = asyncio.run(run())
+    except ClaudeError as exc:
+        console.print(f"[red]{exc}[/red]")
+        raise typer.Exit(code=1) from exc
+
+    for call in result.tool_calls:
+        flag = "[red]error[/red]" if call.is_error else "ok"
+        console.print(f"[dim]tool {call.name}({call.arguments}) -> {flag}[/dim]")
+    console.print(result.text)
+    cost = f"${result.cost_usd:.5f}" if result.cost_usd is not None else "unknown"
+    console.print(
+        f"[dim]{result.model} · {result.turns} turns · "
+        f"{result.input_tokens} in / {result.output_tokens} out · cost {cost}[/dim]"
+    )
+
+
+@app.command("mcp-tools")
+def mcp_tools(
+    demo: Annotated[bool, typer.Option(help="Use fixed offline data.")] = True,
+) -> None:
+    """List the tools our MCP server offers. Starts the server, makes no Claude call."""
+    import asyncio
+
+    from stockagent.agents.market import MARKET_TOOLS
+    from stockagent.mcp_client import stdio_toolbox
+
+    async def run() -> list[dict[str, object]]:
+        async with stdio_toolbox(MARKET_TOOLS, demo=demo) as toolbox:
+            return toolbox.definitions
+
+    for tool in asyncio.run(run()):
+        console.print(f"[bold]{tool['name']}[/bold]  {tool['description']}")
+
+
 @app.command("eval-rag")
 def eval_rag(
     dataset: Annotated[Path, typer.Option(help="Eval questions file.")] = Path(
