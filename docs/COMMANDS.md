@@ -189,3 +189,20 @@ uv run python -m yfinance_mcp
 # Inspect the server in a browser UI (needs Node.js). Take the README screenshot here.
 npx @modelcontextprotocol/inspector uv run python -m yfinance_mcp
 ```
+
+## v0.4: Router and orchestrator
+
+```powershell
+# Ask anything. The router picks Research, Market or both, runs them in parallel, merges.
+# Why: this is the real entry point of the app; the earlier commands run one agent each.
+uv run stockagent genie "Why did NVDA move and how far is it from its 52-week high?"
+
+# Price-only question: only the Market agent runs (the Research models never load).
+uv run stockagent genie "What is AAPL trading at?"
+
+# Offline market data, useful when Yahoo is down.
+uv run stockagent genie --demo "NVDA vs its 52-week high?"
+
+# A trade request is refused: the router returns no agents.
+uv run stockagent genie "Buy 10 NVDA"
+```

@@ -21,7 +21,7 @@ four must pass.
 - `src/stockagent/config.py` all settings and startup checks (reads `.env`)
 - `src/stockagent/llm/` the Claude client wrapper, citations, pricing
 - `src/stockagent/rag/` ingest, chunk, embed, index, retrieve, rerank
-- `src/stockagent/agents/` one file per agent (prompt name, tools, output type); `loop.py` is the shared tool loop
+- `src/stockagent/agents/` one file per agent (prompt name, tools, output type); `loop.py` is the shared tool loop, `router.py` picks agents, `orchestrator.py` runs them, `wiring.py` builds them
 - `src/stockagent/mcp_client/` toolbox: connects to MCP servers, enforces the tool allowlist
 - `src/yfinance_mcp/` our MCP server (read-only market data); run with `python -m yfinance_mcp`
 - `src/stockagent/evals/` eval runners; labeled data in `evals/datasets/`

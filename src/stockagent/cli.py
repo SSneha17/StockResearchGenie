@@ -177,6 +177,41 @@ def market(
     )
 
 
+@app.command()
+def genie(
+    question: Annotated[str, typer.Argument(help="Any question about your watchlist.")],
+    demo: Annotated[bool, typer.Option(help="Use fixed offline market data.")] = False,
+) -> None:
+    """Ask anything: the router picks Research, Market or both, then merges the answer."""
+    import asyncio
+
+    from stockagent.agents.market import MARKET_TOOLS
+    from stockagent.agents.orchestrator import GenieAnswer
+    from stockagent.agents.wiring import build_orchestrator
+    from stockagent.mcp_client import stdio_toolbox
+
+    settings = _settings_or_exit()
+
+    async def run() -> GenieAnswer:
+        async with stdio_toolbox(MARKET_TOOLS, demo=demo) as toolbox:
+            return await build_orchestrator(settings, toolbox).answer(question)
+
+    try:
+        result = asyncio.run(run())
+    except ClaudeError as exc:
+        console.print(f"[red]{exc}[/red]")
+        raise typer.Exit(code=1) from exc
+
+    plan = result.plan
+    console.print(
+        f"[dim]route: {', '.join(plan.agents) or 'none'} · tickers: "
+        f"{', '.join(plan.tickers) or '-'} · {plan.reason}[/dim]"
+    )
+    console.print(result.text)
+    cost = f"${result.cost_usd:.5f}" if result.cost_usd is not None else "unknown"
+    console.print(f"[dim]total cost {cost}[/dim]")
+
+
 @app.command("mcp-tools")
 def mcp_tools(
     demo: Annotated[bool, typer.Option(help="Use fixed offline data.")] = True,

@@ -16,8 +16,8 @@ MCP server, or a **Trade** agent that drafts a **paper** order and waits for you
 | v0.2 | yfinance data, hybrid RAG (ChromaDB + BM25 + rerank), cited answers | Done |
 | v0.2.1 | Dev tooling: CLAUDE.md, shared Claude Code settings, reviewer agent | Done |
 | v0.3 | Our `yfinance-mcp` server and the Market agent | Done |
-| v0.4 | Router agent with structured output, multi-agent orchestration | Next |
-| v0.5 | Alpaca paper trading via MCP, human approval, guardrails | Planned |
+| v0.4 | Router agent with structured output, multi-agent orchestration | Done |
+| v0.5 | Alpaca paper trading via MCP, human approval, guardrails | Next |
 | v0.6 | Langfuse tracing, eval suite and reports in CI | Planned |
 | v1.0 | FastAPI service, Streamlit UI, Docker Compose | Planned |
 | v1.1 | Orchestrator rebuilt in LangGraph, side-by-side comparison | Planned |

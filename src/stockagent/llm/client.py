@@ -9,14 +9,17 @@ from __future__ import annotations
 import logging
 from collections.abc import Sequence
 from dataclasses import dataclass
-from typing import Any, Protocol, cast
+from typing import Any, Protocol, TypeVar, cast
 
 import anthropic
+from pydantic import BaseModel, ValidationError
 
 from stockagent.config import Effort, Settings
 from stockagent.llm.pricing import cost_usd
 
 log = logging.getLogger(__name__)
+
+T = TypeVar("T", bound=BaseModel)
 
 # Server-side refusal fallback: if the model declines on safety grounds, the API
 # reruns the request on a suitable model inside the same call.
@@ -96,6 +99,18 @@ def _block_to_param(block: Any) -> dict[str, Any] | None:
     return None
 
 
+def _forbid_extra_keys(schema: Any) -> None:
+    """Structured outputs need ``additionalProperties: false`` on every object."""
+    if isinstance(schema, dict):
+        if schema.get("type") == "object":
+            schema.setdefault("additionalProperties", False)
+        for value in schema.values():
+            _forbid_extra_keys(value)
+    elif isinstance(schema, list):
+        for item in schema:
+            _forbid_extra_keys(item)
+
+
 class _BetaMessages(Protocol):
     def create(self, **kwargs: Any) -> Any: ...
 
@@ -160,6 +175,34 @@ class ClaudeClient:
             mark_citations=True,
         )
 
+    def ask_structured(
+        self,
+        prompt: str,
+        schema: type[T],
+        *,
+        system: str | None = None,
+        effort: Effort | None = None,
+        model: str | None = None,
+    ) -> tuple[T, ClaudeReply]:
+        """Ask for JSON that matches a Pydantic model. The API constrains the output to the
+        schema, and we validate it again so callers get a typed object or a clear error."""
+        json_schema = schema.model_json_schema()
+        _forbid_extra_keys(json_schema)
+        response = self._request(
+            [{"role": "user", "content": prompt}],
+            system=system,
+            effort=effort,
+            model=model,
+            output_format={"type": "json_schema", "schema": json_schema},
+        )
+        reply = self._to_reply(response)
+        try:
+            return schema.model_validate_json(reply.text), reply
+        except ValidationError as exc:
+            raise ClaudeError(
+                f"Claude returned output that does not match {schema.__name__}."
+            ) from exc
+
     def chat(
         self,
         messages: list[dict[str, Any]],
@@ -202,6 +245,7 @@ class ClaudeClient:
         effort: Effort | None,
         model: str | None,
         tools: Sequence[dict[str, Any]] = (),
+        output_format: dict[str, Any] | None = None,
     ) -> Any:
         model = model or self._settings.model
         request: dict[str, Any] = {
@@ -210,6 +254,8 @@ class ClaudeClient:
             "messages": messages,
             "output_config": {"effort": effort or self._settings.effort},
         }
+        if output_format:
+            request["output_config"]["format"] = output_format
         if tools:
             request["tools"] = list(tools)
         if system:

@@ -1,5 +1,16 @@
 # Changelog
 
+## v0.4.0 - Router and orchestrator
+
+- `agents/router.py` + `prompts/router/v1.md`: Router returns a schema-validated `RoutePlan`
+  (which agents, tickers, reason) using structured outputs
+- `agents/orchestrator.py`: runs the chosen agents in parallel, merges two answers with a
+  synthesis prompt (`prompts/synthesis/v1.md`), survives one agent failing, refuses trade requests
+- `agents/wiring.py`: the one place that builds all agents; Research loads lazily
+- `ClaudeClient.ask_structured()`: JSON constrained by a Pydantic model, validated again
+- CLI: `stockagent genie "..."` (add `--demo` for offline market data)
+- 10 new offline tests; ADR 004
+
 ## v0.3.0 - MCP server and Market agent
 
 - `src/yfinance_mcp/`: our own MCP server with three read-only tools (`get_quote`,
