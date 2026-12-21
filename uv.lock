@@ -2257,12 +2257,13 @@ wheels = [
 
 [[package]]
 name = "stockresear-genie"
-version = "0.4.0"
+version = "0.5.1"
 source = { editable = "." }
 dependencies = [
     { name = "anthropic" },
     { name = "chromadb" },
     { name = "fastembed" },
+    { name = "httpx" },
     { name = "mcp" },
     { name = "pydantic" },
     { name = "pydantic-settings" },
@@ -2287,6 +2288,7 @@ requires-dist = [
     { name = "anthropic", specifier = ">=2.18" },
     { name = "chromadb", specifier = ">=1.0" },
     { name = "fastembed", specifier = ">=0.5" },
+    { name = "httpx", specifier = ">=0.27" },
     { name = "mcp", specifier = ">=2.3,<3" },
     { name = "pydantic", specifier = ">=2.8" },
     { name = "pydantic-settings", specifier = ">=2.4" },

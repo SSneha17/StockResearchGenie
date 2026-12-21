@@ -23,6 +23,7 @@ four must pass.
 - `src/stockagent/rag/` ingest, chunk, embed, index, retrieve, rerank
 - `src/stockagent/agents/` one file per agent (prompt name, tools, output type); `loop.py` is the shared tool loop, `router.py` picks agents, `orchestrator.py` runs them, `wiring.py` builds them
 - `src/stockagent/mcp_client/` toolbox: connects to MCP servers, enforces the tool allowlist
+- `src/stockagent/trading/` models, guardrails, approval gate + audit log, Alpaca paper broker, trade service. Orders need an `Approval`; never add a path that skips it
 - `src/yfinance_mcp/` our MCP server (read-only market data); run with `python -m yfinance_mcp`
 - `src/stockagent/evals/` eval runners; labeled data in `evals/datasets/`
 - `prompts/<name>/<version>.md` versioned prompts. Never put prompt text in Python.

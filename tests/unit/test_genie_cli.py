@@ -39,3 +39,31 @@ def test_genie_routes_to_market_and_calls_the_real_mcp_server(
     assert result.exit_code == 0, result.output
     assert "route: market" in result.output
     assert "20.0% below" in result.output
+
+
+def test_trade_cli_declined_by_default(monkeypatch: pytest.MonkeyPatch) -> None:
+    from stockagent.trading.approval import Approval
+    from stockagent.trading.broker import OrderReceipt
+
+    class Broker:
+        def __init__(self, settings: Any) -> None: ...
+        def account(self) -> dict[str, Any]:
+            return {"buying_power": "100000"}
+
+        def positions(self) -> dict[str, int]:
+            return {}
+
+        def submit(self, order: Any, approval: Approval, price: float) -> OrderReceipt:
+            raise AssertionError("must not be called when declined")
+
+    intent = fake_response(
+        json.dumps({"is_order": True, "ticker": "NVDA", "side": "buy", "qty": 1, "rationale": "r"})
+    )
+    script = Script(intent)
+    monkeypatch.setattr(
+        "stockagent.cli.ClaudeClient", lambda settings: ClaudeClient(settings, script)
+    )
+    monkeypatch.setattr("stockagent.trading.factory.make_broker", lambda settings: Broker(settings))
+    result = CliRunner().invoke(app, ["trade", "--demo", "buy 1 NVDA"], input="n\n")
+    assert result.exit_code == 0, result.output
+    assert "Approval needed" in result.output and "Not approved" in result.output

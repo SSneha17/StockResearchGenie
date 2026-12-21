@@ -17,7 +17,7 @@ from stockagent.prompts import Prompt
 DISCLAIMER = "Research and market data only, not financial advice."
 OUT_OF_SCOPE = (
     "I can answer questions about your watchlist stocks: news, earnings, prices and 52-week "
-    "ranges. I can't place trades yet."
+    'ranges. To trade, use `stockagent trade "..."`: it asks for your approval first.'
 )
 
 

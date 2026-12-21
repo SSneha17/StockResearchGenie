@@ -206,3 +206,24 @@ uv run stockagent genie --demo "NVDA vs its 52-week high?"
 # A trade request is refused: the router returns no agents.
 uv run stockagent genie "Buy 10 NVDA"
 ```
+
+## v0.5: paper trading (local simulator by default, no account or keys)
+
+```powershell
+# Default broker is a local simulator ($100,000 fake cash, saved in data\\paper\\account.json).
+# Optional: to use Alpaca paper instead, set STOCKAGENT_BROKER=alpaca and the two ALPACA_ keys in .env.
+# To reset the simulator, delete data\\paper\\account.json.
+
+# Read-only: show your paper cash, buying power and positions.
+uv run stockagent account
+
+# Propose an order. You see a summary and must type y to send it. Default is No.
+# Why: no order can reach the broker without your approval.
+uv run stockagent trade "buy 2 shares of NVDA"
+
+# Blocked before you are asked: over the share or dollar limit, not on watchlist, short sale.
+uv run stockagent trade "buy 500 NVDA"
+
+# Review every proposal, block, approval and submission.
+Get-Content data\audit\orders.jsonl
+```

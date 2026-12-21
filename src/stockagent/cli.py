@@ -212,6 +212,81 @@ def genie(
     console.print(f"[dim]total cost {cost}[/dim]")
 
 
+@app.command()
+def trade(
+    instruction: Annotated[str, typer.Argument(help='e.g. "buy 2 shares of NVDA"')],
+    demo: Annotated[bool, typer.Option(help="Use fixed offline prices.")] = False,
+) -> None:
+    """Propose a PAPER order. Guardrails check it, then YOU approve or decline."""
+    import asyncio
+    from functools import partial
+
+    from stockagent.agents.market import MARKET_TOOLS
+    from stockagent.mcp_client import stdio_toolbox
+    from stockagent.prompts import load_prompt
+    from stockagent.trading.approval import ApprovalGate, AuditLog
+    from stockagent.trading.broker import BrokerError
+    from stockagent.trading.factory import make_broker
+    from stockagent.trading.service import TradeOutcome, TradeService, quote_price
+
+    settings = _settings_or_exit()
+
+    def ask(summary: str) -> bool:
+        console.print(f"\n[bold yellow]Approval needed[/bold yellow]\n{summary}")
+        return typer.confirm("Place this paper order?", default=False)
+
+    async def run() -> TradeOutcome:
+        audit = AuditLog(settings.data_dir / "audit" / "orders.jsonl")
+        async with stdio_toolbox(MARKET_TOOLS, demo=demo) as toolbox:
+            service = TradeService(
+                settings,
+                ClaudeClient(settings),
+                load_prompt("trader", "v1"),
+                make_broker(settings),
+                partial(quote_price, toolbox.call),
+                ApprovalGate(ask, audit),
+                audit,
+            )
+            return await service.run(instruction)
+
+    try:
+        outcome = asyncio.run(run())
+    except (ClaudeError, BrokerError) as exc:
+        console.print(f"[red]{exc}[/red]")
+        raise typer.Exit(code=1) from exc
+
+    colour = {"submitted": "green", "blocked": "red", "declined": "yellow", "no_order": "yellow"}
+    console.print(f"[{colour[outcome.status]}]{outcome.message}[/{colour[outcome.status]}]")
+    for problem in outcome.problems:
+        console.print(f"  - {problem}")
+    if outcome.order_id:
+        console.print(f"[dim]order id {outcome.order_id} (audit: {settings.data_dir}/audit)[/dim]")
+
+
+@app.command()
+def account() -> None:
+    """Show your PAPER account and positions (simulator or Alpaca, read-only)."""
+    from stockagent.trading.broker import BrokerError
+    from stockagent.trading.factory import make_broker
+
+    settings = _settings_or_exit()
+    try:
+        broker = make_broker(settings)
+        info = broker.account()
+        positions = broker.positions()
+    except BrokerError as exc:
+        console.print(f"[red]{exc}[/red]")
+        raise typer.Exit(code=1) from exc
+    console.print(
+        f"PAPER account ({settings.broker}): cash ${info.get('cash')} · "
+        f"buying power ${info.get('buying_power')}"
+    )
+    for symbol, qty in positions.items():
+        console.print(f"  {symbol}: {qty} shares")
+    if not positions:
+        console.print("  no open positions")
+
+
 @app.command("mcp-tools")
 def mcp_tools(
     demo: Annotated[bool, typer.Option(help="Use fixed offline data.")] = True,

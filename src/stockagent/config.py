@@ -51,6 +51,14 @@ class Settings(BaseSettings):
     alpaca_secret_key: SecretStr | None = None
     alpaca_base_url: str = f"https://{ALPACA_PAPER_HOST}"
 
+    # Paper broker: "sim" is a local simulator (free, no account); "alpaca" uses Alpaca paper.
+    broker: Literal["sim", "alpaca"] = Field(default="sim", alias="STOCKAGENT_BROKER")
+    sim_start_cash: float = Field(default=100000.0, gt=0, alias="STOCKAGENT_SIM_CASH")
+
+    # Trading guardrails. Hard limits, checked in code before a human is even asked.
+    max_order_qty: int = Field(default=10, ge=1, le=1000, alias="STOCKAGENT_MAX_ORDER_QTY")
+    max_order_usd: float = Field(default=2000.0, gt=0, alias="STOCKAGENT_MAX_ORDER_USD")
+
     # Langfuse tracing.
     langfuse_public_key: SecretStr | None = None
     langfuse_secret_key: SecretStr | None = None

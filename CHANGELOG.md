@@ -1,5 +1,26 @@
 # Changelog
 
+## v0.5.1 - Local paper broker (no Alpaca account needed)
+
+- `SimulatedBroker`: cash and positions in `data/paper/account.json`, fills at the price you
+  approved. Free, offline, no keys. Now the default (`STOCKAGENT_BROKER=sim`)
+- Alpaca is optional: set `STOCKAGENT_BROKER=alpaca` plus paper keys
+- Same guardrails, approval token and audit log for both brokers
+- Start cash via `STOCKAGENT_SIM_CASH` (default 100000)
+
+## v0.5.0 - Paper trading with human approval
+
+- `stockagent trade "buy 2 NVDA"`: Trader agent extracts a structured order (it only proposes),
+  code guardrails check it, you approve or decline at a prompt (default No), then it is sent
+- Guardrails: watchlist only, max shares, max dollar value, no short sales, buying power
+- `Approval` token: the broker refuses any order without a matching human approval, and the
+  token cannot be created outside the approval gate
+- Alpaca broker over HTTPS, paper host enforced twice (settings and broker)
+- Audit log `data/audit/orders.jsonl`: proposed, blocked, approved, declined, submitted, failed
+- `stockagent account`: read-only paper account and positions
+- Limits in `.env`: `STOCKAGENT_MAX_ORDER_QTY`, `STOCKAGENT_MAX_ORDER_USD`
+- 19 new offline tests; ADR 005
+
 ## v0.4.0 - Router and orchestrator
 
 - `agents/router.py` + `prompts/router/v1.md`: Router returns a schema-validated `RoutePlan`
