@@ -5,8 +5,22 @@ and a router sends it to the right specialist: a **Research** agent that answers
 local RAG index with citations, a **Market** agent that reads live prices through our own
 MCP server, or a **Trade** agent that drafts a **paper** order and waits for your approval.
 
-> Research only, not financial advice. Trading uses Alpaca paper accounts only; the app
-> refuses to start with a live trading URL.
+> Research only, not financial advice. Trading is paper only (a local simulator by default,
+> Alpaca paper optional); the app refuses to start with a live trading URL, and no order is
+> sent without your explicit approval.
+
+## Architecture
+
+```
+  Streamlit UI  --HTTP-->  FastAPI service  -->  Router (structured output)
+  (ui/)                    (stockagent/api)           |
+                                                      +--> Research agent --> hybrid RAG (Chroma + BM25 + rerank)
+   stockagent CLI  ------------------------------->   +--> Market agent  --> MCP client --> yfinance-mcp server
+                                                      +--> merge answers (synthesis prompt)
+
+   Trade request --> Trader (proposes) --> code guardrails --> YOU approve --> paper broker --> audit log
+   Every Claude call: cost + latency metered, traced to Langfuse (optional), evals replayed in CI
+```
 
 ## Status
 
@@ -19,7 +33,7 @@ MCP server, or a **Trade** agent that drafts a **paper** order and waits for you
 | v0.4 | Router agent with structured output, multi-agent orchestration | Done |
 | v0.5 | Paper trading (local simulator, Alpaca optional), human approval, guardrails, audit log | Done |
 | v0.6 | Langfuse tracing, recorded evals gated in CI | Done |
-| v1.0 | FastAPI service, Streamlit UI, Docker Compose | Next |
+| v1.0 | FastAPI service, Streamlit UI, Docker Compose | Done |
 | v1.1 | Orchestrator rebuilt in LangGraph, side-by-side comparison | Planned |
 
 ## Quick start (Windows PowerShell)
@@ -46,6 +60,25 @@ uv run stockagent ingest      # download prices, news, earnings into data/raw/
 uv run stockagent index       # chunk, embed and index them (first run downloads two small models)
 uv run stockagent research "Which stock is closest to its 52-week low?"
 uv run stockagent eval-rag --details   # score retrieval on 30 labeled questions, no LLM cost
+```
+
+### Run it as a service (v1.0)
+
+```powershell
+uv run stockagent genie "Why did NVDA move and how far is it from its 52-week high?"
+uv run stockagent trade "buy 2 shares of NVDA"        # asks you to approve; paper money
+uv run stockagent serve                               # API on http://127.0.0.1:8000/docs
+uv sync --extra ui                                    # once, installs Streamlit
+uv run streamlit run ui/streamlit_app.py              # UI on http://localhost:8501
+```
+
+Set `STOCKAGENT_API_KEY` in `.env` to require an `X-API-Key` header on every call except
+`/health`. Or run both services in containers (needs Docker and your `.env`):
+
+```powershell
+docker compose up --build
+docker compose run --rm api stockagent ingest         # fill the index inside the volume
+docker compose run --rm api stockagent index
 ```
 
 On macOS or Linux, use `cp .env.example .env` and the same `uv` commands.
@@ -131,8 +164,15 @@ src/stockagent/      application package
   config.py          settings and startup checks
   llm/               Claude client wrapper, citations and pricing
   rag/               ingest, chunk, embed, index, retrieve, rerank
-  agents/            Research agent (more agents arrive in later releases)
-  evals/             retrieval eval runner
+  agents/            router, Research, Market, orchestrator, shared tool loop, wiring
+  mcp_client/        toolbox: connects to MCP servers, enforces a tool allowlist
+  trading/           guardrails, approval gate, audit log, simulator and Alpaca brokers
+  api/               FastAPI app, schemas, pending approvals, HTTP client
+  evals/             retrieval eval, LLM evals, record/replay
+  observability.py   Langfuse tracing
+src/yfinance_mcp/    our MCP server (read-only market data)
+ui/                  Streamlit front end (calls only the API)
+Dockerfile, compose.yaml   containers for API and UI
   prompts.py         versioned prompt loader
   cli.py             `stockagent` command
 prompts/             versioned prompts

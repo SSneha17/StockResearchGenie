@@ -1,0 +1,34 @@
+# Start everything:  docker compose up --build
+# API docs: http://localhost:8000/docs    UI: http://localhost:8501
+services:
+  api:
+    build: .
+    env_file:
+      - path: .env        # your keys; never baked into the image
+        required: false
+    environment:
+      STOCKAGENT_DATA_DIR: /data
+    volumes:
+      - app-data:/data    # index, simulated account, audit log survive restarts
+    ports:
+      - "127.0.0.1:8000:8000"   # reachable from this computer only
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:8000/health')"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+  ui:
+    build: .
+    command: ["streamlit", "run", "ui/streamlit_app.py", "--server.port=8501", "--server.address=0.0.0.0"]
+    environment:
+      STOCKAGENT_API_URL: http://api:8000
+      STOCKAGENT_API_KEY: ${STOCKAGENT_API_KEY:-}
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8501:8501"
+
+volumes:
+  app-data:

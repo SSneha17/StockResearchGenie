@@ -55,6 +55,9 @@ class Settings(BaseSettings):
     broker: Literal["sim", "alpaca"] = Field(default="sim", alias="STOCKAGENT_BROKER")
     sim_start_cash: float = Field(default=100000.0, gt=0, alias="STOCKAGENT_SIM_CASH")
 
+    # HTTP API. If set, every request except /health must send it as the X-API-Key header.
+    api_key: SecretStr | None = Field(default=None, alias="STOCKAGENT_API_KEY")
+
     # Trading guardrails. Hard limits, checked in code before a human is even asked.
     max_order_qty: int = Field(default=10, ge=1, le=1000, alias="STOCKAGENT_MAX_ORDER_QTY")
     max_order_usd: float = Field(default=2000.0, gt=0, alias="STOCKAGENT_MAX_ORDER_USD")
@@ -67,7 +70,9 @@ class Settings(BaseSettings):
     # Off by default: traces then carry only model, tokens, cost and timing, not your text.
     trace_content: bool = Field(default=False, alias="STOCKAGENT_TRACE_CONTENT")
 
-    @field_validator("anthropic_api_key", "alpaca_api_key", "alpaca_secret_key", mode="before")
+    @field_validator(
+        "anthropic_api_key", "alpaca_api_key", "alpaca_secret_key", "api_key", mode="before"
+    )
     @classmethod
     def _empty_is_none(cls, value: object) -> object:
         return None if value == "" else value

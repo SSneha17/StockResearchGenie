@@ -1,5 +1,19 @@
 # Changelog
 
+## v1.0.0 - API, UI and containers
+
+- FastAPI service (`stockagent serve`): `/ask`, `/account`, `/trade`, `/trade/{id}/approve`,
+  `/trade/{id}/decline`, `/health`, interactive docs at `/docs`
+- Trades over HTTP keep the human gate: `/trade` only prepares an order; approval is a separate
+  call, single use, expires after 10 minutes
+- Optional `STOCKAGENT_API_KEY` (checked in constant time) for every route except `/health`
+- Streamlit UI (`ui/streamlit_app.py`) that talks only to the API
+- `Dockerfile` (non-root, locked dependencies) and `compose.yaml` (API + UI, data volume,
+  ports bound to localhost)
+- Trade flow split into `prepare` / `execute` / `decline`; the terminal command uses the same code
+- Research retriever is loaded once per process, not per request
+- 11 new tests including a real MCP subprocess start; ADR 007
+
 ## v0.6.0 - Tracing and recorded evals
 
 - Langfuse tracing (`observability.py`): one trace per `genie`/`market`/`research`/`trade` run,

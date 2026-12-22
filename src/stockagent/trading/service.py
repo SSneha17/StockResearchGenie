@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import json
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, field
@@ -12,7 +13,7 @@ from pydantic import ValidationError
 from stockagent.config import Settings
 from stockagent.llm import ClaudeClient
 from stockagent.prompts import Prompt
-from stockagent.trading.approval import ApprovalGate, AuditLog
+from stockagent.trading.approval import Approval, ApprovalGate, AuditLog
 from stockagent.trading.broker import Broker, BrokerError
 from stockagent.trading.guardrails import Limits, check_order
 from stockagent.trading.models import OrderProposal, TradeIntent
@@ -28,6 +29,15 @@ class TradeOutcome:
     order: OrderProposal | None = None
     problems: list[str] = field(default_factory=list)
     order_id: str | None = None
+
+
+@dataclass(frozen=True)
+class PreparedTrade:
+    """A checked order waiting for a human decision."""
+
+    order: OrderProposal
+    price: float
+    summary: str
 
 
 class TradeService:
@@ -49,9 +59,8 @@ class TradeService:
         self._gate = gate
         self._audit = audit
 
-    async def run(self, instruction: str) -> TradeOutcome:
-        import asyncio
-
+    async def prepare(self, instruction: str) -> PreparedTrade | TradeOutcome:
+        """Turn words into a checked order. Nothing is sent. Returns an outcome if it stops here."""
         intent, _ = await asyncio.to_thread(
             self._claude.ask_structured,
             instruction,
@@ -92,11 +101,13 @@ class TradeService:
             f"{order.side.upper()} {order.qty} {order.ticker} at market "
             f"(about ${order.qty * price:,.2f} at ${price:,.2f}). PAPER account."
         )
-        approval = self._gate.request(order, summary)
-        if approval is None:
-            return TradeOutcome("declined", "Not approved. Nothing was sent.", order)
+        return PreparedTrade(order, price, summary)
+
+    async def execute(self, prepared: PreparedTrade, approval: Approval) -> TradeOutcome:
+        """Send an approved order. The broker rejects it without a matching approval."""
+        order = prepared.order
         try:
-            receipt = await asyncio.to_thread(self._broker.submit, order, approval, price)
+            receipt = await asyncio.to_thread(self._broker.submit, order, approval, prepared.price)
         except BrokerError as exc:
             self._audit.record("failed", order=order.model_dump(), error=str(exc))
             raise
@@ -104,8 +115,26 @@ class TradeService:
             "submitted", order=order.model_dump(), order_id=receipt.order_id, status=receipt.status
         )
         return TradeOutcome(
-            "submitted", f"Paper order {receipt.status}: {summary}", order, [], receipt.order_id
+            "submitted",
+            f"Paper order {receipt.status}: {prepared.summary}",
+            order,
+            [],
+            receipt.order_id,
         )
+
+    def decline(self, prepared: PreparedTrade) -> TradeOutcome:
+        self._audit.record("declined", order=prepared.order.model_dump())
+        return TradeOutcome("declined", "Not approved. Nothing was sent.", prepared.order)
+
+    async def run(self, instruction: str) -> TradeOutcome:
+        """Command-line flow: prepare, ask the person at the terminal, then execute."""
+        prepared = await self.prepare(instruction)
+        if isinstance(prepared, TradeOutcome):
+            return prepared
+        approval = self._gate.request(prepared.order, prepared.summary)
+        if approval is None:
+            return TradeOutcome("declined", "Not approved. Nothing was sent.", prepared.order)
+        return await self.execute(prepared, approval)
 
 
 async def quote_price(toolbox_call: Callable[..., Awaitable[object]], ticker: str) -> float:

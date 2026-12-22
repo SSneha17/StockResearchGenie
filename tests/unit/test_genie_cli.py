@@ -61,9 +61,9 @@ def test_trade_cli_declined_by_default(monkeypatch: pytest.MonkeyPatch) -> None:
     )
     script = Script(intent)
     monkeypatch.setattr(
-        "stockagent.cli.ClaudeClient", lambda settings: ClaudeClient(settings, script)
+        "stockagent.agents.wiring.ClaudeClient", lambda settings: ClaudeClient(settings, script)
     )
-    monkeypatch.setattr("stockagent.trading.factory.make_broker", lambda settings: Broker(settings))
+    monkeypatch.setattr("stockagent.agents.wiring.make_broker", lambda settings: Broker(settings))
     result = CliRunner().invoke(app, ["trade", "--demo", "buy 1 NVDA"], input="n\n")
     assert result.exit_code == 0, result.output
     assert "Approval needed" in result.output and "Not approved" in result.output

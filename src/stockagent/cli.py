@@ -224,15 +224,13 @@ def trade(
 ) -> None:
     """Propose a PAPER order. Guardrails check it, then YOU approve or decline."""
     import asyncio
-    from functools import partial
 
     from stockagent.agents.market import MARKET_TOOLS
+    from stockagent.agents.wiring import build_trade_service
     from stockagent.mcp_client import stdio_toolbox
-    from stockagent.prompts import load_prompt
-    from stockagent.trading.approval import ApprovalGate, AuditLog
+    from stockagent.trading.approval import AuditLog
     from stockagent.trading.broker import BrokerError
-    from stockagent.trading.factory import make_broker
-    from stockagent.trading.service import TradeOutcome, TradeService, quote_price
+    from stockagent.trading.service import TradeOutcome
 
     settings = _settings_or_exit()
 
@@ -243,15 +241,7 @@ def trade(
     async def run() -> TradeOutcome:
         audit = AuditLog(settings.data_dir / "audit" / "orders.jsonl")
         async with stdio_toolbox(MARKET_TOOLS, demo=demo) as toolbox:
-            service = TradeService(
-                settings,
-                ClaudeClient(settings),
-                load_prompt("trader", "v1"),
-                make_broker(settings),
-                partial(quote_price, toolbox.call),
-                ApprovalGate(ask, audit),
-                audit,
-            )
+            service = build_trade_service(settings, toolbox, ask, audit)
             return await service.run(instruction)
 
     try:
@@ -291,6 +281,18 @@ def account() -> None:
         console.print(f"  {symbol}: {qty} shares")
     if not positions:
         console.print("  no open positions")
+
+
+@app.command()
+def serve(
+    host: Annotated[str, typer.Option(help="Interface to bind.")] = "127.0.0.1",
+    port: Annotated[int, typer.Option(help="Port.")] = 8000,
+) -> None:
+    """Run the HTTP API (interactive docs at /docs)."""
+    import uvicorn
+
+    _settings_or_exit()
+    uvicorn.run("stockagent.api.app:create_app", factory=True, host=host, port=port)
 
 
 @app.command("mcp-tools")
