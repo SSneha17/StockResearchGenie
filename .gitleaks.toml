@@ -1,0 +1,8 @@
+# Gitleaks settings. Keeps all default rules and ignores one known placeholder.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "A documentation placeholder in an earlier commit, not a real key"
+paths = ['''docs/COMMANDS\.md''']
+regexes = ['''some-long-random-string''']

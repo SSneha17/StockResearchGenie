@@ -259,8 +259,8 @@ git add evals/recordings
 # Run the HTTP API. Open http://127.0.0.1:8000/docs to try every endpoint in the browser.
 uv run stockagent serve
 
-# Optional: require a key. Put STOCKAGENT_API_KEY=some-long-random-string in .env, then call with
-#   curl -H "X-API-Key: some-long-random-string" http://127.0.0.1:8000/account
+# Optional: require a key. Put STOCKAGENT_API_KEY=<a long random string> in .env, then call with
+#   Invoke-RestMethod -Headers @{"X-API-Key" = "<your-key>"} http://127.0.0.1:8000/account
 
 # Install the UI library once, then start the UI (the API must be running).
 uv sync --extra ui
@@ -270,4 +270,17 @@ uv run streamlit run ui/streamlit_app.py
 docker compose up --build
 docker compose run --rm api stockagent ingest     # then: ... stockagent index
 docker compose down                               # stop (add -v to also delete the data volume)
+```
+
+## v1.1: LangGraph engine
+
+```powershell
+# One-time: install the optional LangGraph library.
+uv sync --extra graph
+
+# Run the same question on each engine and compare. Answers should match.
+uv run stockagent genie --engine plain "Why did NVDA move and how far is it from its 52-week high?"
+uv run stockagent genie --engine graph "Why did NVDA move and how far is it from its 52-week high?"
+
+# Make the graph engine the default for the CLI and API: STOCKAGENT_ENGINE=graph in .env
 ```
