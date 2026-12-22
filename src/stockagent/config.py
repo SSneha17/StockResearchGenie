@@ -63,6 +63,9 @@ class Settings(BaseSettings):
     langfuse_public_key: SecretStr | None = None
     langfuse_secret_key: SecretStr | None = None
     langfuse_host: str = "https://cloud.langfuse.com"
+    tracing: bool = Field(default=True, alias="STOCKAGENT_TRACING")
+    # Off by default: traces then carry only model, tokens, cost and timing, not your text.
+    trace_content: bool = Field(default=False, alias="STOCKAGENT_TRACE_CONTENT")
 
     @field_validator("anthropic_api_key", "alpaca_api_key", "alpaca_secret_key", mode="before")
     @classmethod

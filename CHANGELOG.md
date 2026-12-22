@@ -1,5 +1,17 @@
 # Changelog
 
+## v0.6.0 - Tracing and recorded evals
+
+- Langfuse tracing (`observability.py`): one trace per `genie`/`market`/`research`/`trade` run,
+  one generation per Claude call with model, effort, tokens, cache reads, cost and latency.
+  Off without keys. Prompts and answers are not sent unless `STOCKAGENT_TRACE_CONTENT=true`
+- Record/replay (`evals/recording.py`): `eval-llm --record` saves real responses (dollar cap);
+  replay is free. A changed prompt or model changes the request hash and fails loudly
+- Eval suites: router choice (20 cases) and trade-intent extraction (12 cases)
+- `stockagent eval-llm [--suite router|trade|all] [--record] [--min-score 0.85] [--details]`
+- `tests/evals/test_recorded_evals.py` gates CI at 85% once recordings are committed
+- 17 new offline tests; ADR 006
+
 ## v0.5.1 - Local paper broker (no Alpaca account needed)
 
 - `SimulatedBroker`: cash and positions in `data/paper/account.json`, fills at the price you

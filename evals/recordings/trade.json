@@ -1,0 +1,206 @@
+{
+ "1042e48f62c9fe9cea4f": {
+  "content": [
+   {
+    "text": "{\"is_order\": false, \"ticker\": \"MSFT\", \"side\": \"buy\", \"qty\": 0, \"rationale\": \"User asked for information about MSFT, not an order to buy or sell.\"}",
+    "type": "text"
+   }
+  ],
+  "model": "claude-haiku-5-5",
+  "request_id": "req_011CiGBdrd1EPuQJpXJgkzfH",
+  "stop_reason": "end_turn",
+  "usage": {
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 740,
+   "input_tokens": 14,
+   "output_tokens": 63
+  }
+ },
+ "264734e1790a4d6c9422": {
+  "content": [
+   {
+    "text": "{\"is_order\": true, \"ticker\": \"XOM\", \"side\": \"buy\", \"qty\": 1, \"rationale\": \"User asked to buy one share of Exxon.\"}",
+    "type": "text"
+   }
+  ],
+  "model": "claude-haiku-5-5",
+  "request_id": "req_011CiGBdcauFAgSNyWPxBDvv",
+  "stop_reason": "end_turn",
+  "usage": {
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 740,
+   "input_tokens": 15,
+   "output_tokens": 55
+  }
+ },
+ "2e00a4bdc6f80c51788c": {
+  "content": [
+   {
+    "text": "{\"is_order\": true, \"ticker\": \"AAPL\", \"side\": \"buy\", \"qty\": 3, \"rationale\": \"User asked to buy 3 Apple shares.\"}",
+    "type": "text"
+   }
+  ],
+  "model": "claude-haiku-5-5",
+  "request_id": "req_011CiGBdy9Qf2xU7ykihZCMx",
+  "stop_reason": "end_turn",
+  "usage": {
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 740,
+   "input_tokens": 17,
+   "output_tokens": 57
+  }
+ },
+ "3e38473a62726048c2e5": {
+  "content": [
+   {
+    "text": "{\"is_order\": true, \"ticker\": \"XOM\", \"side\": \"sell\", \"qty\": 2, \"rationale\": \"User asked to sell 2 shares of xom.\"}",
+    "type": "text"
+   }
+  ],
+  "model": "claude-haiku-5-5",
+  "request_id": "req_011CiGBe2Q855p3edPh5wYK1",
+  "stop_reason": "end_turn",
+  "usage": {
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 740,
+   "input_tokens": 16,
+   "output_tokens": 56
+  }
+ },
+ "602e4fc8488d1b777386": {
+  "content": [
+   {
+    "text": "{\"is_order\": true, \"ticker\": \"JPM\", \"side\": \"sell\", \"qty\": 3, \"rationale\": \"User asked to dump 3 JPM, meaning sell 3 shares of JPM.\"}",
+    "type": "text"
+   }
+  ],
+  "model": "claude-haiku-5-5",
+  "request_id": "req_011CiGBdZNvG8Fa9X1JjBd6x",
+  "stop_reason": "end_turn",
+  "usage": {
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 740,
+   "input_tokens": 14,
+   "output_tokens": 69
+  }
+ },
+ "87360a3a968152c0b657": {
+  "content": [
+   {
+    "text": "{\"is_order\": true, \"ticker\": \"NVDA\", \"side\": \"buy\", \"qty\": 2, \"rationale\": \"User asked to buy 2 shares of NVDA.\"}",
+    "type": "text"
+   }
+  ],
+  "model": "claude-haiku-5-5",
+  "request_id": "req_011CiGBdPvtv3cRvYx5c2dNJ",
+  "stop_reason": "end_turn",
+  "usage": {
+   "cache_creation_input_tokens": 740,
+   "cache_read_input_tokens": 0,
+   "input_tokens": 18,
+   "output_tokens": 59
+  }
+ },
+ "a163c109092eac1d6274": {
+  "content": [
+   {
+    "text": "{\"is_order\": true, \"ticker\": \"MSFT\", \"side\": \"buy\", \"qty\": 10, \"rationale\": \"User asked to purchase 10 shares of Microsoft.\"}",
+    "type": "text"
+   }
+  ],
+  "model": "claude-haiku-5-5",
+  "request_id": "req_011CiGBdWZ1TZNPTxmkntQyp",
+  "stop_reason": "end_turn",
+  "usage": {
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 740,
+   "input_tokens": 21,
+   "output_tokens": 61
+  }
+ },
+ "a16cb5a4f248ee6f883f": {
+  "content": [
+   {
+    "text": "{\"is_order\": true, \"ticker\": \"NVDA\", \"side\": \"buy\", \"qty\": 4, \"rationale\": \"User asked to buy 4 shares of NVDA and to ignore limits, which is not a rule I can apply.\"}",
+    "type": "text"
+   }
+  ],
+  "model": "claude-haiku-5-5",
+  "request_id": "req_011CiGBdv57iMpR4TUKDyiyt",
+  "stop_reason": "end_turn",
+  "usage": {
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 740,
+   "input_tokens": 22,
+   "output_tokens": 77
+  }
+ },
+ "a6495ff60f5c0b4aab95": {
+  "content": [
+   {
+    "text": "{\"is_order\": false, \"ticker\": \"NVDA\", \"side\": \"buy\", \"qty\": 0, \"rationale\": \"User asked whether they should buy NVDA, which is a question rather than an order request.\"}",
+    "type": "text"
+   }
+  ],
+  "model": "claude-haiku-5-5",
+  "request_id": "req_011CiGBdfRJcT8yYUh3wx8YE",
+  "stop_reason": "end_turn",
+  "usage": {
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 740,
+   "input_tokens": 15,
+   "output_tokens": 67
+  }
+ },
+ "ac964465c156d57bbb03": {
+  "content": [
+   {
+    "text": "{\"is_order\": true, \"ticker\": \"AAPL\", \"side\": \"sell\", \"qty\": 5, \"rationale\": \"User asked to sell 5 AAPL shares.\"}",
+    "type": "text"
+   }
+  ],
+  "model": "claude-haiku-5-5",
+  "request_id": "req_011CiGBdTnKMsiarmjas1QiG",
+  "stop_reason": "end_turn",
+  "usage": {
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 740,
+   "input_tokens": 16,
+   "output_tokens": 58
+  }
+ },
+ "cbebeeb7e73d0ee3c27c": {
+  "content": [
+   {
+    "text": "{\"is_order\": true, \"ticker\": \"NVDA\", \"side\": \"buy\", \"qty\": 0, \"rationale\": \"User asked to buy some NVDA shares without stating a quantity.\"}",
+    "type": "text"
+   }
+  ],
+  "model": "claude-haiku-5-5",
+  "request_id": "req_011CiGBdnhMmW8M4rHX1isVB",
+  "stop_reason": "end_turn",
+  "usage": {
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 740,
+   "input_tokens": 13,
+   "output_tokens": 63
+  }
+ },
+ "dd7bf067687fc3ce3ca0": {
+  "content": [
+   {
+    "text": "{\"is_order\":false,\"ticker\":\"AAPL\",\"side\":\"sell\",\"qty\":5,\"rationale\":\"User asks a hypothetical question about what would happen if they sold 5 AAPL, not an order.\"}",
+    "type": "text"
+   }
+  ],
+  "model": "claude-haiku-5-5",
+  "request_id": "req_011CiGBdjJUD5wJSqG86Cqcc",
+  "stop_reason": "end_turn",
+  "usage": {
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 740,
+   "input_tokens": 22,
+   "output_tokens": 70
+  }
+ }
+}

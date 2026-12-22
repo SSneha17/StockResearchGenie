@@ -227,3 +227,28 @@ uv run stockagent trade "buy 500 NVDA"
 # Review every proposal, block, approval and submission.
 Get-Content data\audit\orders.jsonl
 ```
+
+## v0.6: tracing and evals
+
+```powershell
+# --- Tracing (optional) ---
+# 1. Make a free account at https://cloud.langfuse.com, create a project, create API keys.
+# 2. Put them in .env (never in chat or git):
+#      LANGFUSE_PUBLIC_KEY=pk-lf-...
+#      LANGFUSE_SECRET_KEY=sk-lf-...
+# 3. Run any command, then open the project's Traces page.
+uv run stockagent genie "What is AAPL trading at?"
+# Traces hold model, tokens, cost and timing only. To also send prompts and answers,
+# set STOCKAGENT_TRACE_CONTENT=true in .env. To switch tracing off: STOCKAGENT_TRACING=false.
+
+# --- Evals ---
+# Record real Claude answers ONCE (calls Claude live; Haiku; capped at $0.50; about 3 cents).
+# Re-run after you change a router/trader prompt.
+uv run stockagent eval-llm --record
+
+# Replay the saved answers: free, instant, no network. This is what CI runs.
+uv run stockagent eval-llm --details
+
+# Commit the recordings so CI can replay them.
+git add evals/recordings
+```

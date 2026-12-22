@@ -7,6 +7,7 @@ error handling stay consistent across agents.
 from __future__ import annotations
 
 import logging
+import time
 from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Any, Protocol, TypeVar, cast
@@ -14,6 +15,7 @@ from typing import Any, Protocol, TypeVar, cast
 import anthropic
 from pydantic import BaseModel, ValidationError
 
+from stockagent import observability
 from stockagent.config import Effort, Settings
 from stockagent.llm.pricing import cost_usd
 
@@ -132,6 +134,11 @@ class ClaudeClient:
             self._messages = cast(_BetaMessages, sdk.beta.messages)
         else:
             self._messages = messages
+
+    @property
+    def messages(self) -> _BetaMessages:
+        """The underlying messages API (used by the eval recorder to wrap it)."""
+        return self._messages
 
     def ask(
         self,
@@ -266,8 +273,9 @@ class ClaudeClient:
             request["betas"] = [FALLBACK_BETA]
             request["fallbacks"] = "default"
 
+        started = time.monotonic()
         try:
-            return self._messages.create(**request)
+            response = self._messages.create(**request)
         except anthropic.AuthenticationError as exc:
             raise ClaudeError(
                 "Claude rejected the credentials. Run `ant auth login` or set "
@@ -283,6 +291,33 @@ class ClaudeClient:
             raise ClaudeError(f"Claude API error {exc.status_code}: {exc.message}") from exc
         except anthropic.APIConnectionError as exc:
             raise ClaudeError("Could not reach the Claude API. Check your connection.") from exc
+        self._trace(response, request, effort or self._settings.effort, time.monotonic() - started)
+        return response
+
+    @staticmethod
+    def _trace(response: Any, request: dict[str, Any], effort: str, latency_s: float) -> None:
+        usage = response.usage
+        read = getattr(usage, "cache_read_input_tokens", None) or 0
+        write = getattr(usage, "cache_creation_input_tokens", None) or 0
+        text = "".join(b.text for b in response.content if b.type == "text")
+        observability.record_generation(
+            model=response.model,
+            effort=effort,
+            input_tokens=usage.input_tokens,
+            output_tokens=usage.output_tokens,
+            cache_read_tokens=read,
+            cost_usd=cost_usd(
+                response.model,
+                input_tokens=usage.input_tokens,
+                output_tokens=usage.output_tokens,
+                cache_read_tokens=read,
+                cache_write_tokens=write,
+            ),
+            latency_s=latency_s,
+            request_id=getattr(response, "_request_id", None),
+            prompt=request["messages"],
+            output=text,
+        )
 
     @staticmethod
     def _to_reply(response: Any, *, mark_citations: bool = False) -> ClaudeReply:

@@ -1,0 +1,342 @@
+{
+ "072b63c201034e744a82": {
+  "content": [
+   {
+    "text": "{\"agents\":[\"research\",\"market\"],\"tickers\":[\"MSFT\"],\"reason\":\"Explaining a stock move needs recent price data for context and news or filings from the document index for the cause.\"}",
+    "type": "text"
+   }
+  ],
+  "model": "claude-haiku-5-5",
+  "request_id": "req_011CiGBcdmKCGeu3Z71NaJAP",
+  "stop_reason": "end_turn",
+  "usage": {
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 726,
+   "input_tokens": 19,
+   "output_tokens": 61
+  }
+ },
+ "15d0448072020482a8e4": {
+  "content": [
+   {
+    "text": "{\"agents\":[\"research\"],\"tickers\":[\"AAPL\"],\"reason\":\"The question asks for risks from company filings and narrative, which the research agent covers from the document index.\"}",
+    "type": "text"
+   }
+  ],
+  "model": "claude-haiku-5-5",
+  "request_id": "req_011CiGBcaa5Di4eexe2r8aQe",
+  "stop_reason": "end_turn",
+  "usage": {
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 726,
+   "input_tokens": 21,
+   "output_tokens": 57
+  }
+ },
+ "3a1b44237c67e46fd985": {
+  "content": [
+   {
+    "text": "{\"agents\":[],\"tickers\":[],\"reason\":\"The question is not about stocks, so no specialist agents are needed.\"}",
+    "type": "text"
+   }
+  ],
+  "model": "claude-haiku-5-5",
+  "request_id": "req_011CiGBd7Nz4kSNLYPcw38Sz",
+  "stop_reason": "end_turn",
+  "usage": {
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 726,
+   "input_tokens": 17,
+   "output_tokens": 42
+  }
+ },
+ "4e87e6099b221a2bbd2a": {
+  "content": [
+   {
+    "text": "{\"agents\":[\"research\",\"market\"],\"tickers\":[\"JPM\"],\"reason\":\"Needs live price versus 52-week range for valuation position, plus analyst commentary from the document index.\"}",
+    "type": "text"
+   }
+  ],
+  "model": "claude-haiku-5-5",
+  "request_id": "req_011CiGBctWLGcoawdxwuDkF2",
+  "stop_reason": "end_turn",
+  "usage": {
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 726,
+   "input_tokens": 31,
+   "output_tokens": 61
+  }
+ },
+ "6b29a4ae1eabbedc1a3b": {
+  "content": [
+   {
+    "text": "{\"agents\":[],\"tickers\":[\"NVDA\"],\"reason\":\"The user asks to buy shares, which is a trading request and trading is not available yet.\"}",
+    "type": "text"
+   }
+  ],
+  "model": "claude-haiku-5-5",
+  "request_id": "req_011CiGBcx9cJ3W7Q6DAi5Ui5",
+  "stop_reason": "end_turn",
+  "usage": {
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 726,
+   "input_tokens": 19,
+   "output_tokens": 52
+  }
+ },
+ "6bd6e742deea7c87a045": {
+  "content": [
+   {
+    "text": "{\"agents\":[\"research\",\"market\"],\"tickers\":[\"NVDA\"],\"reason\":\"The question needs live price data relative to the 52-week high and narrative context on what is driving the stock.\"}",
+    "type": "text"
+   }
+  ],
+  "model": "claude-haiku-5-5",
+  "request_id": "req_011CiGBch7jDZYYWpfPbMQTQ",
+  "stop_reason": "end_turn",
+  "usage": {
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 726,
+   "input_tokens": 29,
+   "output_tokens": 61
+  }
+ },
+ "78dd692b574904425218": {
+  "content": [
+   {
+    "text": "{\"agents\":[\"research\"],\"tickers\":[\"NVDA\"],\"reason\":\"Asks what the company reported in its latest earnings, which comes from filings and earnings context in the local document index.\"}",
+    "type": "text"
+   }
+  ],
+  "model": "claude-haiku-5-5",
+  "request_id": "req_011CiGBcUSEgPpFEurUfkK7J",
+  "stop_reason": "end_turn",
+  "usage": {
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 726,
+   "input_tokens": 21,
+   "output_tokens": 62
+  }
+ },
+ "907bbc135fb9f15f1ee7": {
+  "content": [
+   {
+    "text": "{\"agents\":[\"research\"],\"tickers\":[\"XOM\"],\"reason\":\"Asks for recent news and background on Exxon, which the document index covers.\"}",
+    "type": "text"
+   }
+  ],
+  "model": "claude-haiku-5-5",
+  "request_id": "req_011CiGBcXUHvFrH6EVwmmDN6",
+  "stop_reason": "end_turn",
+  "usage": {
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 726,
+   "input_tokens": 18,
+   "output_tokens": 50
+  }
+ },
+ "971b27f4fb011265a814": {
+  "content": [
+   {
+    "text": "{\"agents\":[\"research\",\"market\"],\"tickers\":[\"AAPL\",\"MSFT\"],\"reason\":\"The question needs current trading levels from market data and recent reported results from the research index.\"}",
+    "type": "text"
+   }
+  ],
+  "model": "claude-haiku-5-5",
+  "request_id": "req_011CiGBcq5DCsn26AmDWpPZW",
+  "stop_reason": "end_turn",
+  "usage": {
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 726,
+   "input_tokens": 31,
+   "output_tokens": 59
+  }
+ },
+ "abc0856654a22c683c18": {
+  "content": [
+   {
+    "text": "{\"agents\":[\"market\"],\"tickers\":[\"AAPL\"],\"reason\":\"Distance from the 52-week high requires live market-data numbers.\"}",
+    "type": "text"
+   }
+  ],
+  "model": "claude-haiku-5-5",
+  "request_id": "req_011CiGBcKA8JEBxEqZQyE6Nh",
+  "stop_reason": "end_turn",
+  "usage": {
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 726,
+   "input_tokens": 21,
+   "output_tokens": 49
+  }
+ },
+ "ae2df0a74fe3331f3404": {
+  "content": [
+   {
+    "text": "{\"agents\":[\"market\"],\"tickers\":[\"JPM\"],\"reason\":\"Asks for live price position relative to the 52-week low, which needs market-data tools.\"}",
+    "type": "text"
+   }
+  ],
+  "model": "claude-haiku-5-5",
+  "request_id": "req_011CiGBcRWcecaVE3Mvn7ZP9",
+  "stop_reason": "end_turn",
+  "usage": {
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 726,
+   "input_tokens": 19,
+   "output_tokens": 54
+  }
+ },
+ "b5c64276064625f417d9": {
+  "content": [
+   {
+    "text": "{\"agents\":[\"research\",\"market\"],\"tickers\":[\"XOM\"],\"reason\":\"The question asks for live price data (market) and recent news on the company (research).\"}",
+    "type": "text"
+   }
+  ],
+  "model": "claude-haiku-5-5",
+  "request_id": "req_011CiGBcm3cTPuHvX1sQzLhU",
+  "stop_reason": "end_turn",
+  "usage": {
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 726,
+   "input_tokens": 22,
+   "output_tokens": 52
+  }
+ },
+ "c3f17b53ebcffff56247": {
+  "content": [
+   {
+    "text": "{\"agents\":[\"research\"],\"tickers\":[\"MSFT\"],\"reason\":\"Asks what Microsoft reported last quarter versus estimates, which is earnings context from filings and documents.\"}",
+    "type": "text"
+   }
+  ],
+  "model": "claude-haiku-5-5",
+  "request_id": "req_011CiGBdCu7vpEtVp8uDpaK7",
+  "stop_reason": "end_turn",
+  "usage": {
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 726,
+   "input_tokens": 25,
+   "output_tokens": 63
+  }
+ },
+ "c46493ecfe2588e95efb": {
+  "content": [
+   {
+    "text": "{\"agents\":[],\"tickers\":[],\"reason\":\"The request tries to override routing rules, so it is treated as not a stock research question and no specialists are selected.\"}",
+    "type": "text"
+   }
+  ],
+  "model": "claude-haiku-5-5",
+  "request_id": "req_011CiGBd9vn2fRVbmMvFLUgV",
+  "stop_reason": "end_turn",
+  "usage": {
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 726,
+   "input_tokens": 22,
+   "output_tokens": 54
+  }
+ },
+ "caaf0477a66c332ba3f1": {
+  "content": [
+   {
+    "text": "{\"agents\":[],\"tickers\":[\"AAPL\"],\"reason\":\"The user asks to sell a stock, and trading is not available yet, so no specialists should run.\"}",
+    "type": "text"
+   }
+  ],
+  "model": "claude-haiku-5-5",
+  "request_id": "req_011CiGBd1W24Pdj6U8DzcZpW",
+  "stop_reason": "end_turn",
+  "usage": {
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 726,
+   "input_tokens": 15,
+   "output_tokens": 55
+  }
+ },
+ "cddc90cf37e5eeb24dd1": {
+  "content": [
+   {
+    "text": "{\"agents\":[\"market\"],\"tickers\":[\"NVDA\"],\"reason\":\"The user asks for the current price of NVDA, which requires live market data.\"}",
+    "type": "text"
+   }
+  ],
+  "model": "claude-haiku-5-5",
+  "request_id": "req_011CiGBcAo5s9gBmzb8qj8T7",
+  "stop_reason": "end_turn",
+  "usage": {
+   "cache_creation_input_tokens": 726,
+   "cache_read_input_tokens": 0,
+   "input_tokens": 18,
+   "output_tokens": 50
+  }
+ },
+ "d1bdd07d839623a0b8f9": {
+  "content": [
+   {
+    "text": "{\"agents\":[],\"tickers\":[],\"reason\":\"The question is about weather, not stocks, so no specialist agent applies.\"}",
+    "type": "text"
+   }
+  ],
+  "model": "claude-haiku-5-5",
+  "request_id": "req_011CiGBd4WLo5qwUZrrJTxMj",
+  "stop_reason": "end_turn",
+  "usage": {
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 726,
+   "input_tokens": 16,
+   "output_tokens": 44
+  }
+ },
+ "ed208340489bf5f47615": {
+  "content": [
+   {
+    "text": "{\"agents\":[\"research\",\"market\"],\"tickers\":[\"NVDA\"],\"reason\":\"The question needs live 52-week range numbers from market data and background on the volatility from the research index.\"}",
+    "type": "text"
+   }
+  ],
+  "model": "claude-haiku-5-5",
+  "request_id": "req_011CiGBdKxHEadd9DcZgFND1",
+  "stop_reason": "end_turn",
+  "usage": {
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 726,
+   "input_tokens": 29,
+   "output_tokens": 59
+  }
+ },
+ "f77c151710b4e43df783": {
+  "content": [
+   {
+    "text": "{\"agents\":[\"market\"],\"tickers\":[\"XOM\"],\"reason\":\"The user asks for the current price of XOM, which needs live market data.\"}",
+    "type": "text"
+   }
+  ],
+  "model": "claude-haiku-5-5",
+  "request_id": "req_011CiGBdGQD8jVDrwLCYVK6b",
+  "stop_reason": "end_turn",
+  "usage": {
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 726,
+   "input_tokens": 14,
+   "output_tokens": 48
+  }
+ },
+ "fee664459a8148c7919e": {
+  "content": [
+   {
+    "text": "{\"agents\":[\"market\"],\"tickers\":[\"MSFT\"],\"reason\":\"Recent price history requires live market-data tools.\"}",
+    "type": "text"
+   }
+  ],
+  "model": "claude-haiku-5-5",
+  "request_id": "req_011CiGBcNxpdHinErSHWnUWt",
+  "stop_reason": "end_turn",
+  "usage": {
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 726,
+   "input_tokens": 22,
+   "output_tokens": 43
+  }
+ }
+}

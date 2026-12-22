@@ -9,7 +9,7 @@ import typer
 from pydantic import ValidationError
 from rich.console import Console
 
-from stockagent import __version__
+from stockagent import __version__, observability
 from stockagent.config import Effort, Settings, get_settings
 from stockagent.llm import ClaudeClient, ClaudeError
 
@@ -60,7 +60,9 @@ def version() -> None:
 
 def _settings_or_exit() -> Settings:
     try:
-        return get_settings()
+        settings = get_settings()
+        observability.init_tracing(settings)
+        return settings
     except (ValidationError, ValueError) as exc:
         console.print(f"[red]Configuration error:[/red] {exc}")
         raise typer.Exit(code=2) from exc
@@ -120,7 +122,8 @@ def research(
         settings.watchlist,
     )
     try:
-        result = agent.answer(question, k=k)
+        with observability.span("research"):
+            result = agent.answer(question, k=k)
     except (ClaudeError, IndexNotReadyError, LookupError) as exc:
         console.print(f"[red]{exc}[/red]")
         raise typer.Exit(code=1) from exc
@@ -161,7 +164,8 @@ def market(
             return await agent.answer(question)
 
     try:
-        result = asyncio.run(run())
+        with observability.span("market"):
+            result = asyncio.run(run())
     except ClaudeError as exc:
         console.print(f"[red]{exc}[/red]")
         raise typer.Exit(code=1) from exc
@@ -197,7 +201,8 @@ def genie(
             return await build_orchestrator(settings, toolbox).answer(question)
 
     try:
-        result = asyncio.run(run())
+        with observability.span("genie"):
+            result = asyncio.run(run())
     except ClaudeError as exc:
         console.print(f"[red]{exc}[/red]")
         raise typer.Exit(code=1) from exc
@@ -250,7 +255,8 @@ def trade(
             return await service.run(instruction)
 
     try:
-        outcome = asyncio.run(run())
+        with observability.span("trade"):
+            outcome = asyncio.run(run())
     except (ClaudeError, BrokerError) as exc:
         console.print(f"[red]{exc}[/red]")
         raise typer.Exit(code=1) from exc
@@ -303,6 +309,52 @@ def mcp_tools(
 
     for tool in asyncio.run(run()):
         console.print(f"[bold]{tool['name']}[/bold]  {tool['description']}")
+
+
+@app.command("eval-llm")
+def eval_llm(
+    suite: Annotated[str, typer.Option(help="router, trade or all.")] = "all",
+    record: Annotated[bool, typer.Option(help="Call Claude live and save responses.")] = False,
+    budget: Annotated[float, typer.Option(help="Dollar cap for --record.")] = 0.5,
+    min_score: Annotated[float, typer.Option(help="Exit 1 below this accuracy.")] = 0.85,
+    details: Annotated[bool, typer.Option(help="List the cases that failed.")] = False,
+) -> None:
+    """Score the router and trade-intent step. Replays saved responses (free) unless --record."""
+    from stockagent.evals.llm_eval import SUITES, eval_settings, run_suite
+    from stockagent.evals.recording import (
+        BudgetExceededError,
+        RecordingMessages,
+        RecordingMissingError,
+        ReplayMessages,
+    )
+
+    settings = eval_settings(_settings_or_exit())
+    names = list(SUITES) if suite == "all" else [suite]
+    failed = False
+    for name in names:
+        path = Path("evals/recordings") / f"{name}.json"
+        try:
+            if record:
+                recorder = RecordingMessages(ClaudeClient(settings).messages, path, budget)
+                report = run_suite(name, ClaudeClient(settings, recorder), Path("evals/datasets"))
+                console.print(
+                    f"[dim]recorded {recorder.calls} calls, ${recorder.spent_usd:.4f}[/dim]"
+                )
+            else:
+                replay = ReplayMessages(path)
+                report = run_suite(name, ClaudeClient(settings, replay), Path("evals/datasets"))
+        except (RecordingMissingError, BudgetExceededError, ClaudeError, ValueError) as exc:
+            console.print(f"[red]{name}: {exc}[/red]")
+            raise typer.Exit(code=1) from exc
+        ok = report.score >= min_score
+        failed = failed or not ok
+        mark = "[green]pass[/green]" if ok else "[red]FAIL[/red]"
+        console.print(f"{name}: {report.correct}/{report.total} = {report.score:.0%} {mark}")
+        if details or not ok:
+            for line in report.failures:
+                console.print(f"  - {line}")
+    if failed:
+        raise typer.Exit(code=1)
 
 
 @app.command("eval-rag")
