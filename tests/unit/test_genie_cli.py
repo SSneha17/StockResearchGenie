@@ -20,8 +20,9 @@ class Script:
         return self.responses.pop(0)
 
 
+@pytest.mark.parametrize("engine", ["plain", "graph"])
 def test_genie_routes_to_market_and_calls_the_real_mcp_server(
-    monkeypatch: pytest.MonkeyPatch,
+    monkeypatch: pytest.MonkeyPatch, engine: str
 ) -> None:
     route = fake_response(
         json.dumps({"agents": ["market"], "tickers": ["NVDA"], "reason": "price"})
@@ -35,7 +36,7 @@ def test_genie_routes_to_market_and_calls_the_real_mcp_server(
     monkeypatch.setattr(
         "stockagent.agents.wiring.ClaudeClient", lambda settings: ClaudeClient(settings, script)
     )
-    result = CliRunner().invoke(app, ["genie", "--demo", "NVDA vs 52w high?"])
+    result = CliRunner().invoke(app, ["genie", "--demo", "--engine", engine, "NVDA vs 52w high?"])
     assert result.exit_code == 0, result.output
     assert "route: market" in result.output
     assert "20.0% below" in result.output
@@ -67,3 +68,8 @@ def test_trade_cli_declined_by_default(monkeypatch: pytest.MonkeyPatch) -> None:
     result = CliRunner().invoke(app, ["trade", "--demo", "buy 1 NVDA"], input="n\n")
     assert result.exit_code == 0, result.output
     assert "Approval needed" in result.output and "Not approved" in result.output
+
+
+def test_genie_rejects_unknown_engine() -> None:
+    result = CliRunner().invoke(app, ["genie", "--engine", "magic", "q"])
+    assert result.exit_code == 2 and "plain or graph" in result.output

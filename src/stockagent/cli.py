@@ -185,6 +185,9 @@ def market(
 def genie(
     question: Annotated[str, typer.Argument(help="Any question about your watchlist.")],
     demo: Annotated[bool, typer.Option(help="Use fixed offline market data.")] = False,
+    engine: Annotated[
+        str | None, typer.Option(help="plain or graph (LangGraph). Default: STOCKAGENT_ENGINE.")
+    ] = None,
 ) -> None:
     """Ask anything: the router picks Research, Market or both, then merges the answer."""
     import asyncio
@@ -195,6 +198,11 @@ def genie(
     from stockagent.mcp_client import stdio_toolbox
 
     settings = _settings_or_exit()
+    if engine is not None:
+        if engine not in ("plain", "graph"):
+            console.print("[red]--engine must be plain or graph.[/red]")
+            raise typer.Exit(code=2)
+        settings = settings.model_copy(update={"engine": engine})
 
     async def run() -> GenieAnswer:
         async with stdio_toolbox(MARKET_TOOLS, demo=demo) as toolbox:

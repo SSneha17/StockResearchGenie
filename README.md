@@ -34,7 +34,35 @@ MCP server, or a **Trade** agent that drafts a **paper** order and waits for you
 | v0.5 | Paper trading (local simulator, Alpaca optional), human approval, guardrails, audit log | Done |
 | v0.6 | Langfuse tracing, recorded evals gated in CI | Done |
 | v1.0 | FastAPI service, Streamlit UI, Docker Compose | Done |
-| v1.1 | Orchestrator rebuilt in LangGraph, side-by-side comparison | Planned |
+| v1.1 | Orchestrator rebuilt in LangGraph, side-by-side comparison | Done |
+
+## What to look at (demo script)
+
+Five minutes, in this order, shows the whole project:
+
+1. `stockagent genie "What is NVDA trading at vs its 52-week high?"` - the router picks the
+   Market agent, which calls our MCP server. The tool calls and cost are printed.
+2. `stockagent genie "Why did NVDA move and how far is it from its 52-week high?"` - two agents
+   run in parallel, then a merge step. Citations like `[1]` point to the source passages.
+3. `stockagent trade "buy 2 shares of NVDA"` - code guardrails check it, then it waits for your
+   `y`. Try `buy 500 NVDA` to see a guardrail block it, and `genie "Buy 10 NVDA"` to see the
+   router refuse.
+4. `stockagent eval-llm --details` and `stockagent eval-rag --details` - the evals, free to run.
+5. `stockagent serve` then open `/docs`, or start the Streamlit UI.
+
+<!-- Add screenshots here once captured: docs/images/ui.png, docs/images/trace.png -->
+
+## Safety model
+
+- **Paper only.** The default broker is a local simulator. Alpaca is optional and only its
+  paper host is accepted, checked at startup and again in the broker.
+- **Claude proposes, code and a person decide.** Order placement is not a tool the model can
+  call. Guardrails (watchlist, size, dollar limit, no short sales, buying power) run before you
+  are asked, and the broker accepts only an `Approval` that the approval gate creates after a yes.
+- **Everything is logged.** Each proposal, block, approval and fill goes to `data/audit/`.
+- **Secrets stay out of git.** Keys live in `.env` (ignored); gitleaks runs in pre-commit and CI.
+- **Private by default.** Tracing sends model, tokens, cost and timing only, not your text,
+  unless you opt in.
 
 ## Quick start (Windows PowerShell)
 
@@ -135,6 +163,16 @@ Hybrid search finds more of the right chunks than either method alone, and the r
 puts them higher in the list. With only 30 questions the scores are a guide, not proof;
 the set grows whenever a bad answer is found.
 
+## LLM evals and tracing
+
+`stockagent eval-llm` scores two Claude-driven steps against labeled cases: the **router**
+(which agents should answer, 20 cases) and the **trader** (extract the exact order, and refuse
+questions that are not orders, 12 cases). Run `--record` once to save real answers (about three
+cents), commit `evals/recordings/`, and from then on every run, including CI, replays them for
+free. If a prompt changes, replay fails until you re-record, so prompt edits are always
+reviewed. Optional Langfuse tracing records cost, tokens and latency for each Claude call.
+Details: [ADR 006](docs/decisions/006-tracing-and-recorded-evals.md).
+
 ## Design choices
 
 - **Claude API with our own agent loop**, not a framework. See
@@ -145,7 +183,11 @@ the set grows whenever a bad answer is found.
 
 ### Plain SDK vs LangGraph: which is preferred when
 
-| | Plain SDK (this repo, v1.0) | LangGraph (v1.1) |
+Both engines are built and tested here: `stockagent genie --engine graph "..."` runs the
+LangGraph version (`uv sync --extra graph` first). Measured comparison:
+[docs/langgraph-vs-plain.md](docs/langgraph-vs-plain.md).
+
+| | Plain SDK (default) | LangGraph (`--engine graph`) |
 | --- | --- | --- |
 | Best for | Short, clear flows; high traffic; strict latency, cost or security review | Many steps, long human approval pauses, recovery after crashes |
 | Approval pause | Our code stops on `place_order` and asks | Built-in `interrupt` saves state and resumes later |
@@ -164,7 +206,7 @@ src/stockagent/      application package
   config.py          settings and startup checks
   llm/               Claude client wrapper, citations and pricing
   rag/               ingest, chunk, embed, index, retrieve, rerank
-  agents/            router, Research, Market, orchestrator, shared tool loop, wiring
+  agents/            router, Research, Market, orchestrator (plain + LangGraph), tool loop, wiring
   mcp_client/        toolbox: connects to MCP servers, enforces a tool allowlist
   trading/           guardrails, approval gate, audit log, simulator and Alpaca brokers
   api/               FastAPI app, schemas, pending approvals, HTTP client

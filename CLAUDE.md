@@ -26,6 +26,7 @@ four must pass.
 - `src/stockagent/trading/` models, guardrails, approval gate + audit log, Alpaca paper broker, trade service. Orders need an `Approval`; never add a path that skips it
 - `src/stockagent/observability.py` Langfuse tracing (no-op without keys, metadata only by default)
 - `src/stockagent/evals/` RAG eval, LLM evals, record/replay. Recordings live in `evals/recordings/`; re-record after changing a prompt
+- `agents/graph_orchestrator.py` LangGraph twin of `orchestrator.py`. Behaviour must stay identical: change `combine()` or both engines, and keep the parity tests green
 - `src/stockagent/api/` FastAPI app (`create_app`), `ui/streamlit_app.py` calls only the API client. Never add an endpoint that places an order without the approve step
 - `src/yfinance_mcp/` our MCP server (read-only market data); run with `python -m yfinance_mcp`
 - `src/stockagent/evals/` eval runners; labeled data in `evals/datasets/`

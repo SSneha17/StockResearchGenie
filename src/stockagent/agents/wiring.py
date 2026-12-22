@@ -7,7 +7,7 @@ from collections.abc import Callable
 from functools import partial
 
 from stockagent.agents.market import MarketAgent
-from stockagent.agents.orchestrator import AgentOutput, Orchestrator
+from stockagent.agents.orchestrator import AgentFn, AgentOutput, GenieEngine, Orchestrator
 from stockagent.agents.research import ResearchAgent
 from stockagent.agents.router import RouterAgent
 from stockagent.config import Settings
@@ -20,7 +20,7 @@ from stockagent.trading.factory import make_broker
 from stockagent.trading.service import TradeService, quote_price
 
 
-def build_orchestrator(settings: Settings, toolbox: Toolbox) -> Orchestrator:
+def build_orchestrator(settings: Settings, toolbox: Toolbox) -> GenieEngine:
     claude = ClaudeClient(settings)
 
     retriever_cache: list[HybridRetriever] = []
@@ -50,12 +50,15 @@ def build_orchestrator(settings: Settings, toolbox: Toolbox) -> Orchestrator:
         result = await market_agent.answer(question)
         return AgentOutput(result.text, result.cost_usd)
 
-    return Orchestrator(
-        RouterAgent(claude, load_prompt("router", "v1")),
-        {"research": research, "market": market},
-        claude,
-        load_prompt("synthesis", "v1"),
-    )
+    router = RouterAgent(claude, load_prompt("router", "v1"))
+    agents: dict[str, AgentFn] = {"research": research, "market": market}
+    synthesis = load_prompt("synthesis", "v1")
+    if settings.engine == "graph":
+        # Imported here so the plain engine works without the optional langgraph install.
+        from stockagent.agents.graph_orchestrator import GraphOrchestrator
+
+        return GraphOrchestrator(router, agents, claude, synthesis)
+    return Orchestrator(router, agents, claude, synthesis)
 
 
 def build_trade_service(

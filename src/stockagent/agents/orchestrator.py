@@ -9,6 +9,7 @@ from __future__ import annotations
 import asyncio
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, field
+from typing import Protocol
 
 from stockagent.agents.router import RoutePlan, RouterAgent
 from stockagent.llm import ClaudeClient, ClaudeError
@@ -27,6 +28,12 @@ class AgentOutput:
     cost_usd: float | None
 
 
+class GenieEngine(Protocol):
+    """What the CLI and API need from an orchestration engine (plain or LangGraph)."""
+
+    async def answer(self, question: str) -> GenieAnswer: ...
+
+
 # An agent, as the orchestrator sees it: a question in, an output out.
 AgentFn = Callable[[str], Awaitable[AgentOutput]]
 
@@ -38,6 +45,42 @@ class GenieAnswer:
     parts: dict[str, str] = field(default_factory=dict)
     errors: dict[str, str] = field(default_factory=dict)
     cost_usd: float | None = 0.0
+
+
+# Failures an agent may report without taking the whole answer down. Anything else is a bug.
+AGENT_ERRORS = (ClaudeError, LookupError, RuntimeError, OSError)
+
+
+async def combine(
+    claude: ClaudeClient,
+    synthesis_prompt: Prompt,
+    question: str,
+    parts: dict[str, str],
+    errors: dict[str, str],
+) -> tuple[str, float | None]:
+    """Turn the agents' answers into the final text. Shared by every orchestration engine.
+
+    Returns the text and the extra cost of the merge call (0 when nothing was merged).
+    """
+    if not parts:
+        failed = "; ".join(f"{n}: {e}" for n, e in errors.items())
+        raise ClaudeError(f"No agent could answer. {failed}")
+
+    if len(parts) == 1:
+        # A single agent's text already ends with its own disclaimer.
+        text = next(iter(parts.values()))
+        for failed_name, error in errors.items():
+            text += f"\n\nNote: the {failed_name} agent could not answer ({error})."
+        return text, 0.0
+
+    merged = "\n\n".join(f"## {n} agent\n{t}" for n, t in parts.items())
+    reply = await asyncio.to_thread(
+        claude.ask,
+        f"Question: {question}\n\nAgent answers:\n{merged}",
+        system=synthesis_prompt.text,
+        effort="low",
+    )
+    return f"{reply.text}\n\n{DISCLAIMER}", reply.cost_usd
 
 
 def _add(total: float | None, extra: float | None) -> float | None:
@@ -71,30 +114,14 @@ class Orchestrator:
             if isinstance(output, AgentOutput):
                 result.parts[agent_name] = output.text
                 result.cost_usd = _add(result.cost_usd, output.cost_usd)
-            elif isinstance(output, (ClaudeError, LookupError, RuntimeError, OSError)):
+            elif isinstance(output, AGENT_ERRORS):
                 result.errors[agent_name] = str(output)
             else:
                 raise output  # a real bug: do not hide it
 
-        if not result.parts:
-            failed = "; ".join(f"{n}: {e}" for n, e in result.errors.items())
-            raise ClaudeError(f"No agent could answer. {failed}")
-
-        if len(result.parts) == 1:
-            # A single agent's text already ends with its own disclaimer.
-            result.text = next(iter(result.parts.values()))
-            for failed, error in result.errors.items():
-                result.text += f"\n\nNote: the {failed} agent could not answer ({error})."
-            return result
-
-        merged = "\n\n".join(f"## {n} agent\n{t}" for n, t in result.parts.items())
-        reply = await asyncio.to_thread(
-            self._claude.ask,
-            f"Question: {question}\n\nAgent answers:\n{merged}",
-            system=self._synthesis.text,
-            effort="low",
+        text, extra = await combine(
+            self._claude, self._synthesis, question, result.parts, result.errors
         )
-        result.text = reply.text
-        result.cost_usd = _add(result.cost_usd, reply.cost_usd)
-        result.text += f"\n\n{DISCLAIMER}"
+        result.text = text
+        result.cost_usd = _add(result.cost_usd, extra)
         return result

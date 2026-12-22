@@ -31,10 +31,26 @@ def plan_json(agents: list[str], tickers: list[str] | None = None) -> str:
     return json.dumps({"agents": agents, "tickers": tickers or [], "reason": "test"})
 
 
-def build(script: Script, agents: dict[str, Any]) -> Orchestrator:
+ENGINE = ["plain"]
+
+
+@pytest.fixture(params=["plain", "graph"], autouse=True)
+def _engine(request: pytest.FixtureRequest) -> None:
+    """Every scenario below runs on both engines: they must behave identically."""
+    if request.param == "graph":
+        pytest.importorskip("langgraph")
+    ENGINE[0] = request.param
+
+
+def build(script: Script, agents: dict[str, Any]) -> Any:
     claude = ClaudeClient(Settings(), messages=script)
     router = RouterAgent(claude, Prompt("router", "v1", "route it"))
-    return Orchestrator(router, agents, claude, Prompt("synthesis", "v1", "merge"))
+    synthesis = Prompt("synthesis", "v1", "merge")
+    if ENGINE[0] == "graph":
+        from stockagent.agents.graph_orchestrator import GraphOrchestrator
+
+        return GraphOrchestrator(router, agents, claude, synthesis)
+    return Orchestrator(router, agents, claude, synthesis)
 
 
 def ok(text: str) -> Any:

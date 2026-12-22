@@ -55,6 +55,9 @@ class Settings(BaseSettings):
     broker: Literal["sim", "alpaca"] = Field(default="sim", alias="STOCKAGENT_BROKER")
     sim_start_cash: float = Field(default=100000.0, gt=0, alias="STOCKAGENT_SIM_CASH")
 
+    # Orchestration engine: our plain-Python version, or LangGraph (needs `uv sync --extra graph`).
+    engine: Literal["plain", "graph"] = Field(default="plain", alias="STOCKAGENT_ENGINE")
+
     # HTTP API. If set, every request except /health must send it as the X-API-Key header.
     api_key: SecretStr | None = Field(default=None, alias="STOCKAGENT_API_KEY")
 

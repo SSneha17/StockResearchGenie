@@ -1,5 +1,16 @@
 # Changelog
 
+## v1.1.0 - LangGraph engine and README polish
+
+- `agents/graph_orchestrator.py`: the orchestrator rebuilt as a LangGraph state graph
+  (route, parallel fan-out with `Send`, merge). Same inputs, same `GenieAnswer`
+- `STOCKAGENT_ENGINE=plain|graph` and `stockagent genie --engine graph`; the API honours the setting
+- Shared `combine()` so both engines merge answers with identical code; `GenieEngine` protocol
+- Every orchestrator test scenario runs on both engines (parity); CLI test too
+- `docs/langgraph-vs-plain.md`: measured comparison; ADR 008
+- README: demo script, safety model, LLM evals and tracing sections
+- `langgraph` is an optional extra (`uv sync --extra graph`) and a dev dependency
+
 ## v1.0.0 - API, UI and containers
 
 - FastAPI service (`stockagent serve`): `/ask`, `/account`, `/trade`, `/trade/{id}/approve`,
